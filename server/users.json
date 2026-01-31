@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Admin",
+    "email": "admin@gmail.com",
+    "password": "$2b$08$TGBWcfg8ODlGrnFOYjnahe6SrSaMl9m5YBt6qLuS9qtTV7SX3zTRi",
+    "role": "admin",
+    "permissions": [
+      "dashboard",
+      "user_profile",
+      "analytics",
+      "reports",
+      "admin_panel"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Bob",
+    "email": "bob@example.com",
+    "password": "$2b$08$HMbP78Ny5c1zaDFxDX18e.P7m3jUV2r/K8ZfJaz52YfenKUwnCHh6",
+    "role": "user",
+    "permissions": [
+      "dashboard",
+      "user_profile"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Testor",
+    "email": "testor@example.com",
+    "password": "$2b$08$o74.X.6QLi0Ks0U4wHtIcuoI5Sbgu9Y4lQqLkAM7sUPexfYHSa.3m",
+    "role": "user",
+    "permissions": [
+      "user_profile"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Akbar",
+    "email": "akbar@gmail.com",
+    "password": "$2b$08$6ZTvHYI71qOJtLDGO.02/.GkTCbshQz.3AMxHXlxnx2EYsdJkGdnS",
+    "role": "admin",
+    "permissions": [
+      "dashboard"
+    ]
+  }
+]
