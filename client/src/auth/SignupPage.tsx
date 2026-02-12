@@ -1,24 +1,32 @@
 import { Form, Input, Button, message } from "antd";
-import { signup } from "../servers/api";
+import { signup } from "../services/api";
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { loginSuccess } from "../store/authSlice";
+import useAuthStore from "../store/authSlice";
 import { routes } from "../constant/routes";
+
+interface ApiError {
+  response?: {
+    data?: {
+      error?: string;
+    };
+  };
+}
 
 export default function SignupPage() {
   const [form] = Form.useForm();
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const loginSuccess = useAuthStore((state) => state.loginSuccess);
 
   const onFinish = async (values: { name: string; email: string; password: string }) => {
     try {
       const res = await signup(values);
-      dispatch(loginSuccess({ token: res.data.token, user: res.data.user }));
+      loginSuccess({ token: res.data.token, user: res.data.user });
       message.success("Signed up successfully!");
-      navigate(routes.DASHBOARD);
-    } catch (err: any) {
-      console.error(err);
-      message.error(err.response?.data?.error || "Signup failed");
+      navigate(routes.HOME);
+    } catch (err) {
+      const error = err as ApiError;
+      console.error(error);
+      message.error(error.response?.data?.error || "Signup failed");
     }
   };
 

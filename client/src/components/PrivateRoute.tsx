@@ -1,18 +1,9 @@
 import { routes } from "../constant/routes";
 import type { FC, ReactNode } from "react";
-import { useSelector } from "react-redux";
+import useAuthStore from "../store/authSlice"
 import { Navigate } from "react-router-dom";
 import PermissionDenied from "./PermissionDenied";
-
-interface AuthState {
-  token: string | null;
-  permissions: string[];
-  isLogged: boolean;
-}
-
-interface RootState {
-  auth: AuthState;
-}
+import MainLayout from "./layout/index";
 
 interface IPrivateRoute {
   children: ReactNode;
@@ -20,20 +11,22 @@ interface IPrivateRoute {
 }
 
 const PrivateRoute: FC<IPrivateRoute> = ({ children, access = [] }) => {
-  const { token, permissions, isLogged } = useSelector((state: RootState) => state.auth);
+  const { permissions, isLogged, token } = useAuthStore();
 
   if (!isLogged || !token) {
     return <Navigate to={routes.LOGIN} replace />;
   }
 
+  const isSuperAdmin = permissions?.includes("all");
+  const isAdmin = permissions?.includes("admin");
 
-  const hasPermission = access.length === 0 || access.every((perm) => permissions?.includes(perm));
+  const hasSpecificPermission = access.length === 0 || access.some((perm) => permissions?.includes(perm));
 
-  if (!hasPermission) {
+  if (!isSuperAdmin && !hasSpecificPermission && !isAdmin) {
     return <PermissionDenied />;
   }
 
-  return <>{children}</>;
+  return <MainLayout>{children}</MainLayout>;
 };
 
 export default PrivateRoute;

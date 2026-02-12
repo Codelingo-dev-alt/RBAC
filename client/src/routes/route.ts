@@ -1,11 +1,12 @@
 import { routes } from "../constant/routes";
-import AdminPanel from "../pages/AdminPanel";
+import AdminPanel from "../pages/AdminPage/AdminPanel";
 import Dashboard from "../pages/Dashboard";
-import UserProfile from "../pages/UserProfile";
 import LoginPage from "../auth/LoginPage";
 import SignupPage from "../auth/SignupPage";
-import Analytics from "../pages/Analytics";
-import Reports from "../pages/Reports";
+import Analytics from "../pages/AdminPage/Analytics";
+import Reports from "../pages/AdminPage/Reports";
+import HomePage from "../pages/HomePage";
+import AdminPage from "../pages/AdminPage/AdminPage";
 
 export const publicRoutes = [
   {
@@ -20,28 +21,40 @@ export const publicRoutes = [
 
 export const privateRoutes = [
   {
-    path: routes.ADMIN_PANEL,
-    element: AdminPanel,
-    access: ["admin_panel", "dashboard", "user_profile"],
+    path: routes.HOME,
+    element: HomePage,
   },
+  {
+    path: routes.USERS_PAGE,
+    element: Dashboard,
+  },
+
   {
     path: routes.DASHBOARD,
     element: Dashboard,
-    access: ["dashboard"],
+    access: ["dashboard-page"],
   },
+
   {
-    path: routes.PROFILE,
-    element: UserProfile,
-    access: ["user_profile"],
-  },
-  {
-    path: routes.ANALYTICS,
-    element: Analytics,
-    access: ["analytics"],
-  },
-  {
-    path: routes.REPORTS,
-    element: Reports,
-    access: ["reports"],
+    path: "/admin-page",
+    element: AdminPage,
+    access: ["admin_page"],
+    children: [
+      {
+        path: routes.ADMIN_PANEL_TAB,
+        element: AdminPanel,
+        access: ["admin_panel_tab"],
+      },
+      {
+        path: routes.ANALYTICS_TAB,
+        element: Analytics,
+        access: ["analytics_tab"],
+      },
+      {
+        path: routes.REPORTS_TAB,
+        element: Reports,
+        access: ["reports_tab"],
+      },
+    ],
   },
 ];

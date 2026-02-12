@@ -1,33 +1,53 @@
-import { Link } from 'react-router-dom';
-import { Card, Space } from 'antd';
-import { routes } from '../constant/routes';
-import { useSelector } from 'react-redux';
-import type { AuthState } from '../types/interfaces';
+import { Table, Tag, type TableProps } from 'antd';
+import { useFetchUser } from '../services/api';
 
-interface RootState {
-  auth: AuthState & { permissions?: string[] };
+interface UserType {
+  id: number;
+  name: string;
+  email: string;
+  role: 'admin' | 'user' | 'editor';
+  password?: string;
+  permissions: string[];
 }
 
+
+
+
 const Dashboard = () => {
-  const { user, permissions } = useSelector((state: RootState) => state.auth);
+  const { data, isLoading } = useFetchUser();
+  const users = data?.data || [];
+
+  const columns: TableProps<UserType>['columns'] = [
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+      sorter: (a, b) => a.name.localeCompare(b.name),
+    },
+    {
+      title: 'Email',
+      dataIndex: 'email',
+      key: 'email',
+    },
+    {
+      title: 'Role',
+      dataIndex: 'role',
+      key: 'role',
+      render: (role) => (
+        <Tag color={role === 'admin' ? 'volcano' : 'blue'} key={role}>
+          {role.toUpperCase()}
+        </Tag>
+      ),
+    },
+  ];
 
   return (
     <div style={{ padding: 20 }}>
       <h1>Dashboard</h1>
-      <h3>Welcome, {user?.name || 'User'} ({user?.role})</h3>
-
-      <Space orientation="vertical" style={{ width: '100%' }}>
-        <Card title="Quick Links">
-          <p>
-            <Link to={routes.PROFILE}>Go to Profile</Link>
-          </p>
-          {permissions?.includes('admin_panel') && <p><Link to={routes.ADMIN_PANEL}>Go to Admin Panel</Link></p>}
-          {permissions?.includes('analytics') && <p><Link to={routes.ANALYTICS}>Go to Analytics</Link></p>}
-          {permissions?.includes('reports') && <p><Link to={routes.REPORTS}>Go to Reports</Link></p>}
-        </Card>
-      </Space>
+      <Table rowKey="id" dataSource={users} columns={columns} loading={isLoading} />
     </div>
   )
 }
+
 
 export default Dashboard

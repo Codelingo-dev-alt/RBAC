@@ -1,8 +1,7 @@
 import { Form, Input, Button, message } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { login } from '../servers/api';
-import { loginSuccess } from '../store/authSlice';
+import { login } from '../services/api';
+import useAuthStore from '../store/authSlice';
 import { routes } from '../constant/routes';
 
 interface LoginFormValues {
@@ -11,15 +10,16 @@ interface LoginFormValues {
 }
 
 const LoginPage = () => {
-  const dispatch = useDispatch();
+  const loginSuccess = useAuthStore((state) => state.loginSuccess);
   const navigate = useNavigate();
 
   const onFinish = async (values: LoginFormValues) => {
+    console.log('Received values of form: ', values);
     try {
       const res = await login(values);
-      dispatch(loginSuccess({ token: res.data.token, user: res.data.user }));
+      loginSuccess({ token: res.data.token, user: res.data.user });
       message.success('Login successful!');
-      navigate(routes.DASHBOARD);
+      navigate(routes.HOME);
     } catch (err: any) {
       console.error(err);
       message.error(err.response?.data?.error || 'Login failed');

@@ -1,1 +1,0 @@
-// ProtectedRoute component placeholder
