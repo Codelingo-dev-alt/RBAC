@@ -12,10 +12,10 @@
     "name": "Admin",
     "permissions": [
       "admin_page",
-      "view_admin_panel",
-      "view_analytics",
-      "view_reports",
-      "dashboard"
+      "dashboard_page",
+      "admin_panel_tab",
+      "management_tab",
+      "reports_tab"
     ],
     "isSystem": true
   },
@@ -23,46 +23,18 @@
     "id": "user",
     "name": "User",
     "permissions": [
-      "dashboard"
+      "dashboard_page"
     ],
     "isSystem": true
-  },
-  {
-    "id": "manager",
-    "name": "Manager",
-    "permissions": [
-      "admin_page",
-      "view_admin_panel"
-    ],
-    "isSystem": false
   },
   {
     "id": "testor",
     "name": "Testor",
     "permissions": [
       "admin_page",
-      "dashboard",
-      "view_admin_panel",
-      "view_analytics",
-      "view_reports"
-    ],
-    "isSystem": false
-  },
-  {
-    "id": "dealer_",
-    "name": "Dealer ",
-    "permissions": [
-      "admin_page",
-      "view_admin_panel",
-      "view_analytics"
-    ],
-    "isSystem": false
-  },
-  {
-    "id": "test",
-    "name": "Test",
-    "permissions": [
-      "dashboard"
+      "dashboard_page",
+      "management_tab",
+      "reports_tab"
     ],
     "isSystem": false
   }

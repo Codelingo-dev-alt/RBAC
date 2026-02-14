@@ -6,10 +6,13 @@
     "password": "$2b$08$zUTChFX0UYScGlGvseCzduiRczo0fO.fvy6eJP911bUoOvfSa43eK",
     "role": "superadmin",
     "permissions": [
-      "all"
+      "admin_panel_tab",
+      "management_tab",
+      "reports_tab"
     ],
     "pages": [
-      "dashboard"
+      "admin_page",
+      "dashboard_page"
     ]
   },
   {
@@ -17,14 +20,12 @@
     "name": "Admin",
     "email": "admin@gmail.com",
     "password": "$2b$08$TGBWcfg8ODlGrnFOYjnahe6SrSaMl9m5YBt6qLuS9qtTV7SX3zTRi",
-    "role": "testor",
+    "role": "admin",
     "permissions": [
-      "view_admin_panel",
-      "view_analytics",
-      "view_reports"
+      "management_tab"
     ],
     "pages": [
-      "dashboard"
+      "admin_page"
     ]
   },
   {
@@ -32,28 +33,26 @@
     "name": "User",
     "email": "user@gmail.com",
     "password": "$2b$08$HMbP78Ny5c1zaDFxDX18e.P7m3jUV2r/K8ZfJaz52YfenKUwnCHh6",
-    "role": "admin",
+    "role": "user",
     "permissions": [
-      "reports",
-      "analytics"
+      "admin_panel_tab"
     ],
     "pages": [
-      "dashboard",
-      "admin_page"
+      "dashboard_page"
     ]
   },
   {
     "id": 4,
     "name": "Testor",
     "email": "testor@gmail.com",
-    "password": "$2b$08$G0Tnsz/W3SsVGmiGi5r5ruDXVhErnqEtuT5xqUf985chWDRxobOkO",
-    "role": "user",
+    "password": "$2b$08$B4AM8GYinpFErCorWndguOA82NQgcBFPUpFgtH3eLqoOzwIdyTare",
+    "role": "testor",
     "permissions": [
-      "view_analytics"
+      "management_tab",
+      "reports_tab"
     ],
     "pages": [
-      "admin_panel",
-      "dashboard"
+      "admin_page"
     ]
   }
 ]

@@ -13,7 +13,8 @@ const getUsers = () => {
                 email: 'superadmin@gmail.com',
                 password: bcrypt.hashSync('superadmin123', 8),
                 role: 'superadmin',
-                permissions: ['dashboard', 'analytics', 'reports', 'admin_panel', 'admin_page']
+                permissions: ['admin_panel_tab', 'management_tab', 'reports_tab'],
+                pages: ['admin_page', 'dashboard_page']
             },
             {
                 id: 2,
@@ -21,7 +22,8 @@ const getUsers = () => {
                 email: 'admin@gmail.com',
                 password: bcrypt.hashSync('admin123', 8),
                 role: 'admin',
-                permissions: ['dashboard', 'analytics', 'reports', 'admin_panel', 'admin_page']
+                permissions: ['admin_panel_tab', 'management_tab', 'reports_tab'],
+                pages: ['admin_page', 'dashboard_page']
             },
             {
                 id: 3,
@@ -29,7 +31,8 @@ const getUsers = () => {
                 email: 'user@gmail.com',
                 password: bcrypt.hashSync('user123', 8),
                 role: 'user',
-                permissions: ['user_profile', 'dashboard']
+                permissions: [],
+                pages: ['dashboard_page']
             }
         ];
         fs.writeFileSync(DB_FILE, JSON.stringify(defaultUsers, null, 2));

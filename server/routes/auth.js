@@ -21,7 +21,8 @@ router.post('/signup', (req, res) => {
         email,
         password: bcrypt.hashSync(password, 8),
         role: 'user',
-        permissions: ['dashboard']
+        permissions: [],
+        pages: ['dashboard_page']
     };
 
     users.push(newUser);
@@ -48,4 +49,3 @@ router.post('/login', (req, res) => {
 });
 
 module.exports = router;
-
