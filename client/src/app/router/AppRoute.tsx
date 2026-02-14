@@ -40,7 +40,6 @@ const AppRoute = () => {
                                     key={child.path}
                                     path={child.path}
                                     element={
-
                                         <ChildComponent />
                                     }
                                 />

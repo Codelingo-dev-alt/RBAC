@@ -18,9 +18,9 @@ const CreateRoleModal: React.FC<Props> = ({ isVisible, onClose, onRoleCreated })
   ];
 
   const tabPermissions = [
-    { label: 'View Admin Panel Tab', value: 'admin_panel_tab' },
-    { label: 'View Management Tab', value: 'management_tab' },
-    { label: 'View Reports Tab', value: 'reports_tab' },
+    { label: 'Admin Panel Tab', value: 'admin_panel_tab' },
+    { label: 'Management Tab', value: 'management_tab' },
+    { label: 'Reports Tab', value: 'reports_tab' },
   ];
 
   const handleOk = async () => {

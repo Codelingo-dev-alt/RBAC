@@ -13,6 +13,7 @@ interface ApiError {
 }
 
 export default function SignupPage() {
+  
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const loginSuccess = useAuthStore((state) => state.loginSuccess);

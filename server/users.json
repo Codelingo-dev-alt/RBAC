@@ -34,9 +34,7 @@
     "email": "user@gmail.com",
     "password": "$2b$08$HMbP78Ny5c1zaDFxDX18e.P7m3jUV2r/K8ZfJaz52YfenKUwnCHh6",
     "role": "user",
-    "permissions": [
-      "admin_panel_tab"
-    ],
+    "permissions": [],
     "pages": [
       "dashboard_page"
     ]
@@ -48,11 +46,11 @@
     "password": "$2b$08$B4AM8GYinpFErCorWndguOA82NQgcBFPUpFgtH3eLqoOzwIdyTare",
     "role": "testor",
     "permissions": [
-      "management_tab",
       "reports_tab"
     ],
     "pages": [
-      "admin_page"
+      "admin_page",
+      "dashboard_page"
     ]
   }
 ]

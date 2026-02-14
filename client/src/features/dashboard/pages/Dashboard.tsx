@@ -31,7 +31,7 @@ const Dashboard = () => {
       dataIndex: 'role',
       key: 'role',
       render: (role) => (
-        <Tag color={role === 'admin' ? 'volcano' : 'blue'} key={role}>
+        <Tag color={role === 'admin' || role === 'superadmin'? 'volcano' : 'blue'} key={role}>
           {role.toUpperCase()}
         </Tag>
       ),

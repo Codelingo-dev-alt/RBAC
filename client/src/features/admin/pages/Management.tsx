@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { Table, Button, message, Popconfirm, Tag } from 'antd';
 import { getAllUser, deleteUser, type User } from '../../../shared/services/api';
 import { getAllRoles, deleteRole, type Role } from '../../../shared/services/api';
+import useAuthStore from '../../../app/store/authSlice';
 
 const Analytics = () => {
     const [users, setUsers] = useState<User[]>([]);
     const [roles, setRoles] = useState<Role[]>([]);
     const [loading, setLoading] = useState(false);
+    const currentUser = useAuthStore((state) => state.user);
 
     useEffect(() => {
         fetchData();
@@ -19,7 +21,20 @@ const Analytics = () => {
                 getAllUser(),
                 getAllRoles()
             ]);
-            setUsers(usersRes.data);
+
+            const filteredData = usersRes.data.filter((user: User) => {
+                if (currentUser?.role === "admin") {
+                    return user.role !== "superadmin" && user.role !== "admin";
+                }
+                if (currentUser?.role === "superadmin") {
+                    return currentUser.role
+                }
+                return true;
+            });
+
+            console.log(filteredData);
+
+            setUsers(filteredData);
             setRoles(rolesRes.data);
         } catch (error) {
             message.error("Failed to load data");
@@ -56,9 +71,9 @@ const Analytics = () => {
         { title: 'ID', dataIndex: 'id', key: 'id' },
         { title: 'Name', dataIndex: 'name', key: 'name' },
         { title: 'Email', dataIndex: 'email', key: 'email' },
-        { 
-            title: 'Role', 
-            dataIndex: 'role', 
+        {
+            title: 'Role',
+            dataIndex: 'role',
             key: 'role',
             render: (role: string) => (
                 <Tag color={role === 'admin' || role === "superadmin" ? 'red' : 'blue'}>
@@ -87,15 +102,16 @@ const Analytics = () => {
     const roleColumns = [
         { title: 'ID', dataIndex: 'id', key: 'id' },
         { title: 'Name', dataIndex: 'name', key: 'name' },
-        { 
-            title: 'Permissions', 
-            dataIndex: 'permissions', 
+        {
+            title: 'Permissions',
+            dataIndex: 'permissions',
             key: 'permissions',
             render: (permissions: string[]) => (
                 <div>
                     {permissions.map(perm => (
                         <Tag key={perm} style={{ margin: '2px' }}>
                             {perm}
+
                         </Tag>
                     ))}
                 </div>
@@ -112,9 +128,9 @@ const Analytics = () => {
                     okText="Yes"
                     cancelText="No"
                 >
-                    <Button 
-                        type="primary" 
-                        danger 
+                    <Button
+                        type="primary"
+                        danger
                         disabled={record.isSystem}
                         title={record.isSystem ? "Cannot delete system roles" : ""}
                     >
@@ -128,7 +144,7 @@ const Analytics = () => {
     return (
         <div style={{ padding: 20 }}>
             <h2>Users & Roles Management</h2>
-            
+
             <div style={{ marginBottom: 40 }}>
                 <h3>Users</h3>
                 <Table
