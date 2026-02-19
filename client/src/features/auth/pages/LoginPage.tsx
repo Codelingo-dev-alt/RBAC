@@ -2,64 +2,31 @@ import { Form, Input, Button, message } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../../../shared/services/api';
 import useAuthStore from '../../../app/store/authSlice';
-import { routes } from '../../../shared/constants/routes';
-
-interface LoginFormValues {
-  email: string;
-  password: string;
-}
 
 const LoginPage = () => {
-  const loginSuccess = useAuthStore((state) => state.loginSuccess);
+  const { loginSuccess } = useAuthStore();
   const navigate = useNavigate();
 
-  const onFinish = async (values: LoginFormValues) => {
-   
+  const onFinish = async (values: any) => {
     try {
-      const res = await login(values);
-      loginSuccess({ token: res.data.token, user: res.data.user });
+      const { data } = await login(values);
+      loginSuccess(data);
       message.success('Login successful!');
-      navigate(routes.HOME);
+      navigate("/");
     } catch (err) {
-      console.error(err);
       message.error('Login failed');
     }
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: 'auto', padding: '50px' }}>
+    <div style={{ maxWidth: 400, margin: '50px auto' }}>
       <h2>Login</h2>
-      <Form
-        name="login"
-        onFinish={onFinish}
-        autoComplete="off"
-        layout="vertical"
-      >
-        <Form.Item
-          label="Email"
-          name="email"
-          rules={[{ required: true, message: 'Please input your email!' }]}
-        >
-          <Input />
-        </Form.Item>
-
-        <Form.Item
-          label="Password"
-          name="password"
-          rules={[{ required: true, message: 'Please input your password!' }]}
-        >
-          <Input.Password />
-        </Form.Item>
-
-        <Form.Item>
-          <Button type="primary" htmlType="submit" block>
-            Login
-          </Button>
-        </Form.Item>
+      <Form onFinish={onFinish} layout="vertical">
+        <Form.Item label="Email" name="email" rules={[{ required: true }]}><Input /></Form.Item>
+        <Form.Item label="Password" name="password" rules={[{ required: true }]}><Input.Password /></Form.Item>
+        <Button type="primary" htmlType="submit" block>Login</Button>
       </Form>
-      <div>
-        <Link to={routes.SING_UP}> Do not have an account?</Link>
-      </div>
+      <Link to="/sign-up">Do not have an account?</Link>
     </div>
   );
 };

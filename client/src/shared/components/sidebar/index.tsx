@@ -1,131 +1,38 @@
 import { Menu, Button } from "antd";
-import type { MenuProps } from "antd";
-import { SideBarStyled } from "./style";
-
 import { useNavigate, useLocation } from "react-router-dom";
-import React, { useState, useEffect, useMemo } from "react";
+import { useEffect, useState } from "react";
+import { FaAngleLeft, FaAngleRight, FaSignOutAlt, FaHome, FaUserShield, FaChartBar } from "react-icons/fa";
+import { SideBarStyled } from "./style";
 import useAuthStore from '../../../app/store/authSlice';
-import { routes } from '../../constants/routes';
-import { privateRoutes } from "../../../app/router/route";
 
-
-interface SidebarProps {
-    collapsed: boolean;
-    setCollapsed?: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-type MenuItemType = Required<MenuProps>["items"][number] & {
-    path?: string;
-    children?: MenuItemType[];
-    disabled?: boolean;
-};
-
-const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => {
+const Sidebar = ({ collapsed, setCollapsed }: any) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { logout, pages } = useAuthStore();
+    const [selectedKey, setSelectedKey] = useState("");
 
-    const [openKeys, setOpenKeys] = useState<string[]>([]);
-    const [selectedKey, setSelectedKey] = useState<string>("");
+    const items = [
+        { key: "/", label: "Home", icon: <FaHome /> },
+        { key: "/admin-page", label: "Admin Page", icon: <FaUserShield />, disabled: !pages.includes("admin_page") },
+        { key: "/dashboard-page", label: "Dashboard", icon: <FaChartBar />, disabled: !pages.includes("dashboard_page") },
+    ];
 
-    const logout = useAuthStore((state) => state.logout);
-    const pages = useAuthStore((state) => state.pages);
-
-    const items: MenuItemType[] = useMemo(() => {
-        const personalRoute = privateRoutes.flatMap((pRoute) => pRoute.access || []);
-        const accessToPage = personalRoute.some((route) => pages.includes(route));
-
-        return [
-            {
-                key: "/",
-                label: "Home",
-                path: "/",
-            },
-            {
-                key: "/admin-page",
-                label: "Admin-page",
-                path: "/admin-page",
-                disabled: !accessToPage
-            },
-            {
-                key: "/dashboard-page",
-                label: "Dashboard",
-                path: "/dashboard-page",
-                disabled: !accessToPage
-            },
-        ];
-    }, [pages]);
-
-    useEffect(() => {
-        const path = location.pathname;
-        const findSelected = (items: MenuItemType[]): string | null => {
-            for (const item of items) {
-                if ('path' in item && item.path === path) return item.key as string;
-                if ('children' in item && item.children) {
-                    const child = findSelected(item.children);
-                    if (child) return child;
-                }
-            }
-            return null;
-        };
-
-        const selected = findSelected(items);
-        if (selected) {
-            queueMicrotask(() => setSelectedKey(selected));
-        }
-        const findOpenKeys = (items: MenuItemType[]): string[] => {
-            const keys: string[] = [];
-            items.forEach(i => {
-                if (i.children?.some(c => c && 'path' in c && typeof c.path === "string" && path.startsWith(c.path))) {
-                    keys.push(i.key as string);
-                }
-            });
-            return keys;
-        };
-
-        const openParents = findOpenKeys(items);
-        queueMicrotask(() => setOpenKeys(openParents));
-
-    }, [location.pathname, items]);
-
-    const handleClick = ({ key }: { key: string }) => {
-        setSelectedKey(key);
-        setCollapsed?.(false);
-        navigate(key);
-    };
-
-    const handleOpenChange = (keys: string[]) => {
-        const latestOpenKey = keys.find(key => !openKeys.includes(key));
-        setOpenKeys(latestOpenKey ? [latestOpenKey] : []);
-    };
-
-    const rootItems = items.filter(i => i.key !== "/settings");
-
-    const handleLogout = () => {
-        logout();
-        navigate(routes.LOGIN);
-    };
+    useEffect(() => { setSelectedKey(location.pathname); }, [location.pathname]);
 
     return (
-        <SideBarStyled collapsed={collapsed}>
+        <SideBarStyled collapsed={collapsed} width={276} theme="light">
             <div className="sidebar">
                 <div className="sidebar__header">
-                    <h1>RBAC</h1>
+                    {!collapsed && <h1>RBAC</h1>}
+                    <Button type="text" onClick={() => setCollapsed(!collapsed)} icon={collapsed ? <FaAngleRight /> : <FaAngleLeft />} />
                 </div>
-
                 <div className="sidebar__wrapper">
-                    <Menu
-                        mode="inline"
-                        items={rootItems}
-                        inlineCollapsed={collapsed}
-                        onClick={handleClick}
-                        openKeys={openKeys}
-                        onOpenChange={handleOpenChange}
-                        selectedKeys={[selectedKey]}
-                    />
+                    <Menu mode="inline" items={items} selectedKeys={[selectedKey]} onClick={({ key }) => navigate(key)} />
                 </div>
-
                 <div className="sidebar__setting">
-                    <Button danger onClick={handleLogout}>Logout</Button>
+                    <Button danger onClick={() => { logout(); navigate("/login"); }} icon={<FaSignOutAlt />}>
+                        {!collapsed && "Logout"}
+                    </Button>
                 </div>
             </div>
         </SideBarStyled>

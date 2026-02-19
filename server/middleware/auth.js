@@ -1,27 +1,28 @@
 const jwt = require('jsonwebtoken');
 const { getUsers } = require('../utils/db');
-
 const SECRET = 'supersecretkey';
 
-function authorize(roles = []) {
+function authorize(requiredPermissions = []) {
     return (req, res, next) => {
         const header = req.headers['authorization'];
-        if (!header) return res.status(403).json({ error: 'No token provided' });
+        if (!header) return res.status(403).json({ error: 'No token' });
 
         const token = header.split(' ')[1];
         jwt.verify(token, SECRET, (err, decoded) => {
             if (err) return res.status(401).json({ error: 'Invalid token' });
-
             const users = getUsers();
             req.user = users.find(u => u.id === decoded.id);
-            if (!req.user) return res.status(401).json({ error: 'User no longer exists' });
+            if (!req.user) return res.status(401).json({ error: 'User missing' });
 
-            // Allow superadmin to access everything
-            const isSuperAdmin = req.user.role === 'superadmin';
-            const hasRequiredRole = roles.length === 0 || roles.includes(decoded.role);
+            if (req.user.role === 'superadmin') return next();
 
-            if (!isSuperAdmin && !hasRequiredRole) {
-                return res.status(403).json({ error: 'Forbidden: insufficient role' });
+            if (requiredPermissions.length > 0) {
+                const userPermissions = req.user.permissions || [];
+                const userPages = req.user.pages || [];
+                const allUserPerms = [...userPermissions, ...userPages];
+                
+                const hasPermission = requiredPermissions.some(p => allUserPerms.includes(p));
+                if (!hasPermission) return res.status(403).json({ error: 'Forbidden' });
             }
 
             next();

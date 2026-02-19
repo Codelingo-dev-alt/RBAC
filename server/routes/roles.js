@@ -1,94 +1,62 @@
 const express = require('express');
 const { authorize } = require('../middleware/auth');
-const fs = require('fs');
-const path = require('path');
+const { getRoles, saveRoles } = require('../utils/db');
 
 const router = express.Router();
-const rolesPath = path.join(__dirname, '../roles.json');
 
-const getRoles = () => {
-    try {
-        const data = fs.readFileSync(rolesPath, 'utf8');
-        return JSON.parse(data);
-    } catch (err) {
-        return [];
-    }
-};
-
-const saveRoles = (roles) => {
-    fs.writeFileSync(rolesPath, JSON.stringify(roles, null, 2));
-};
-
-router.get('/', authorize(['admin']), (req, res) => {
-    const roles = getRoles();
-    res.json(roles);
+router.get('/', authorize(['management_tab', 'admin_page']), (req, res) => {
+    res.json(getRoles());
 });
 
-router.post('/', authorize(['superadmin']), (req, res) => {
-    const roles = getRoles();
+router.post('/', authorize(['management_tab']), (req, res) => {
     const { name, permissions } = req.body;
+    if (!name || !permissions) return res.status(400).json({ error: 'Missing fields' });
 
-    if (!name || !permissions) {
-        return res.status(400).json({ error: 'Name and permissions are required' });
-    }
-
+    const roles = getRoles();
     const id = name.toLowerCase().replace(/\s+/g, '_');
+    if (roles.find(r => r.id === id)) return res.status(400).json({ error: 'Role exists' });
 
-    if (roles.find(r => r.id === id)) {
-        return res.status(400).json({ error: 'Role already exists' });
-    }
-
-    const newRole = {
-        id,
-        name,
-        permissions,
-        isSystem: false
-    };
-
+    const newRole = { id, name, permissions, isSystem: false };
     roles.push(newRole);
     saveRoles(roles);
-
     res.json(newRole);
 });
 
-router.put('/:id', authorize(['admin']), (req, res) => {
+router.put('/:id', authorize(['management_tab']), (req, res) => {
     const roles = getRoles();
     const roleId = req.params.id;
     const roleIndex = roles.findIndex(r => r.id === roleId);
 
-    if (roleIndex === -1) {
-        return res.status(404).json({ error: 'Role not found' });
-    }
+    if (roleIndex === -1) return res.status(404).json({ error: 'Not found' });
+    const target = roles[roleIndex];
 
-    if (roles[roleIndex].isSystem) {
-        return res.status(403).json({ error: 'Cannot modify system roles' });
+    if ((target.isSystem || ['admin', 'superadmin'].includes(roleId)) && req.user.role !== 'superadmin') {
+        return res.status(403).json({ error: 'Restricted' });
     }
 
     const { name, permissions } = req.body;
-    if (name) roles[roleIndex].name = name;
-    if (permissions) roles[roleIndex].permissions = permissions;
+    if (name) target.name = name;
+    if (permissions) {
+        const restricted = ['admin_page', 'management_tab', 'admin_panel_tab'];
+        target.permissions = req.user.role === 'admin' ? permissions.filter(p => !restricted.includes(p)) : permissions;
+    }
 
     saveRoles(roles);
-    res.json(roles[roleIndex]);
+    res.json(target);
 });
 
-router.delete('/:id', authorize(['admin']), (req, res) => {
+router.delete('/:id', authorize(['management_tab']), (req, res) => {
     const roles = getRoles();
-    const roleId = req.params.id;
-    const role = roles.find(r => r.id === roleId);
+    const role = roles.find(r => r.id === req.params.id);
 
-    if (!role) {
-        return res.status(404).json({ error: 'Role not found' });
+    if (!role) return res.status(404).json({ error: 'Not found' });
+    if (['superadmin', 'admin'].includes(role.id) || (role.isSystem && req.user.role !== 'superadmin')) {
+        return res.status(403).json({ error: 'Restricted' });
     }
 
-    if (role.isSystem) {
-        return res.status(403).json({ error: 'Cannot delete system roles' });
-    }
-
-    const newRoles = roles.filter(r => r.id !== roleId);
+    const newRoles = roles.filter(r => r.id !== req.params.id);
     saveRoles(newRoles);
-
-    res.json({ message: 'Role deleted successfully' });
+    res.json({ message: 'Deleted' });
 });
 
 module.exports = router;

@@ -1,173 +1,98 @@
-import { useState, useEffect } from 'react';
-import { Table, Button, message, Popconfirm, Tag } from 'antd';
-import { getAllUser, deleteUser, type User } from '../../../shared/services/api';
-import { getAllRoles, deleteRole, type Role } from '../../../shared/services/api';
-import useAuthStore from '../../../app/store/authSlice';
+import { useEffect, useMemo, useState } from "react";
+import { Button, Checkbox, Popconfirm, Space, Table, message } from "antd";
+import { DeleteOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
+import CreateRoleModal from "../components/CreateRoleModal";
+import { deleteRole, useRoles, updateRole, Role } from "../../../shared/services/api";
+import useAuthStore from "../../../app/store/authSlice";
+import { privateRoutes } from "../../../app/router/route";
+import { useQueryClient } from "@tanstack/react-query";
 
-const Analytics = () => {
-    const [users, setUsers] = useState<User[]>([]);
-    const [roles, setRoles] = useState<Role[]>([]);
-    const [loading, setLoading] = useState(false);
-    const currentUser = useAuthStore((state) => state.user);
+const Management = () => {
+  const queryClient = useQueryClient();
+  const { role: currentUserRole } = useAuthStore();
+  const { data: roles = [], isLoading } = useRoles();
+  const [drafts, setDrafts] = useState<Record<string, string[]>>({});
 
-    useEffect(() => {
-        fetchData();
-    }, []);
+  const OPTIONS = useMemo(() => {
+    const pages = privateRoutes
+      .filter(r => r.access?.[0])
+      .map(r => ({ label: r.name || r.path, value: r.access![0] }));
+    const tabs = privateRoutes
+      .flatMap(p => (p.children || []).map(c => ({ label: c.name, value: c.access?.[0] || "" })))
+      .filter(o => o.value);
+    return [...pages, ...tabs];
+  }, []);
 
-    const fetchData = async () => {
-        setLoading(true);
-        try {
-            const [usersRes, rolesRes] = await Promise.all([
-                getAllUser(),
-                getAllRoles()
-            ]);
+  useEffect(() => {
+    const nextDrafts: Record<string, string[]> = {};
+    roles.forEach(r => nextDrafts[r.id] = r.permissions || []);
+    setDrafts(nextDrafts);
+  }, [roles]);
 
-            const filteredData = usersRes.data.filter((user: User) => {
-                if (currentUser?.role === "admin") {
-                    return user.role !== "superadmin" && user.role !== "admin";
-                }
-                if (currentUser?.role === "superadmin") {
-                    return currentUser.role
-                }
-                return true;
-            });
+  const handleSave = async (role: Role) => {
+    try {
+      await updateRole(role.id, { permissions: drafts[role.id] });
+      message.success("Updated");
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
+    } catch (err) {
+      message.error("Failed to update");
+    }
+  };
 
-            console.log(filteredData);
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteRole(id);
+      message.success("Deleted");
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
+    } catch (err) {
+      message.error("Delete failed");
+    }
+  };
 
-            setUsers(filteredData);
-            setRoles(rolesRes.data);
-        } catch (error) {
-            message.error("Failed to load data");
-            console.error(error);
-        } finally {
-            setLoading(false);
-        }
-    };
+  const canAction = (role: Role) => {
+    if (currentUserRole === 'superadmin') return true;
+    return currentUserRole === 'admin' && !role.isSystem && !['admin', 'superadmin'].includes(role.id);
+  };
 
-    const handleDeleteUser = async (userId: number) => {
-        try {
-            await deleteUser(userId);
-            message.success("User deleted successfully");
-            fetchData();
-        } catch (error) {
-            message.error("Failed to delete user");
-            console.error(error);
-        }
-    };
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    const handleDeleteRole = async (roleId: string) => {
-        try {
-            await deleteRole(roleId);
-            console.log(roleId);
-            message.success("Role deleted successfully");
-            fetchData();
-        } catch (error) {
-            message.error("Failed to delete role");
-            console.error(error);
-        }
-    };
+  const columns = [
+    { title: "Role Name", dataIndex: "name" },
+    {
+      title: "Permissions",
+      render: (_: any, role: Role) => (
+        <Checkbox.Group
+          options={OPTIONS.filter(o => currentUserRole === 'superadmin' || !['admin_page', 'management_tab', 'admin_panel_tab'].includes(o.value))}
+          value={drafts[role.id] || []}
+          disabled={!canAction(role)}
+          onChange={checked => setDrafts(prev => ({ ...prev, [role.id]: checked as string[] }))}
+        />
+      ),
+    },
+    {
+      title: "Actions",
+      render: (_: any, role: Role) => (
+        <Space>
+          <Button type="primary" icon={<SaveOutlined />} disabled={!canAction(role)} onClick={() => handleSave(role)}>Save</Button>
+          <Popconfirm title="Delete?" onConfirm={() => handleDelete(role.id)} disabled={!canAction(role)}>
+            <Button danger icon={<DeleteOutlined />} disabled={!canAction(role)}>Delete</Button>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
 
-    const userColumns = [
-        { title: 'ID', dataIndex: 'id', key: 'id' },
-        { title: 'Name', dataIndex: 'name', key: 'name' },
-        { title: 'Email', dataIndex: 'email', key: 'email' },
-        {
-            title: 'Role',
-            dataIndex: 'role',
-            key: 'role',
-            render: (role: string) => (
-                <Tag color={role === 'admin' || role === "superadmin" ? 'red' : 'blue'}>
-                    {role.toUpperCase()}
-                </Tag>
-            )
-        },
-        {
-            title: 'Action',
-            key: 'action',
-            render: (_: unknown, record: User) => (
-                <Popconfirm
-                    title="Are you sure you want to delete this user?"
-                    onConfirm={() => handleDeleteUser(record.id)}
-                    okText="Yes"
-                    cancelText="No"
-                >
-                    <Button type="primary" danger>
-                        Delete
-                    </Button>
-                </Popconfirm>
-            )
-        }
-    ];
+  return (
+    <>
+      <div style={{ marginBottom: 12 }}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsCreateModalOpen(true)} disabled={currentUserRole !== 'superadmin'}>
+          Create Role
+        </Button>
+      </div>
+      <Table rowKey="id" loading={isLoading} dataSource={roles} columns={columns} pagination={false} />
+      <CreateRoleModal isVisible={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onRoleCreated={() => { setIsCreateModalOpen(false); queryClient.invalidateQueries({ queryKey: ["roles"] }); }} />
+    </>
+  );
+};
 
-    const roleColumns = [
-        { title: 'ID', dataIndex: 'id', key: 'id' },
-        { title: 'Name', dataIndex: 'name', key: 'name' },
-        {
-            title: 'Permissions',
-            dataIndex: 'permissions',
-            key: 'permissions',
-            render: (permissions: string[]) => (
-                <div>
-                    {permissions.map(perm => (
-                        <Tag key={perm} style={{ margin: '2px' }}>
-                            {perm}
-
-                        </Tag>
-                    ))}
-                </div>
-            )
-        },
-        {
-            title: 'Action',
-            key: 'action',
-            render: (_: unknown, record: Role) => (
-                <Popconfirm
-                    title="Are you sure you want to delete this role?"
-                    onConfirm={() => handleDeleteRole(record.id)}
-                    disabled={record.isSystem}
-                    okText="Yes"
-                    cancelText="No"
-                >
-                    <Button
-                        type="primary"
-                        danger
-                        disabled={record.isSystem}
-                        title={record.isSystem ? "Cannot delete system roles" : ""}
-                    >
-                        Delete
-                    </Button>
-                </Popconfirm>
-            )
-        }
-    ];
-
-    return (
-        <div style={{ padding: 20 }}>
-            <h2>Users & Roles Management</h2>
-
-            <div style={{ marginBottom: 40 }}>
-                <h3>Users</h3>
-                <Table
-                    dataSource={users}
-                    columns={userColumns}
-                    rowKey="id"
-                    loading={loading}
-                    pagination={{ pageSize: 10 }}
-                />
-            </div>
-
-            <div>
-                <h3>Roles</h3>
-                <Table
-                    dataSource={roles}
-                    columns={roleColumns}
-                    rowKey="id"
-                    loading={loading}
-                    pagination={{ pageSize: 10 }}
-                />
-            </div>
-        </div>
-    )
-}
-
-export default Analytics;
+export default Management;

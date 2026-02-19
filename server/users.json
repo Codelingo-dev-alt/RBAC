@@ -1,51 +1,13 @@
 [
   {
     "id": 1,
-    "name": "Super Admin",
+    "name": "Super",
     "email": "superadmin@gmail.com",
     "password": "$2b$08$zUTChFX0UYScGlGvseCzduiRczo0fO.fvy6eJP911bUoOvfSa43eK",
     "role": "superadmin",
     "permissions": [
       "admin_panel_tab",
       "management_tab",
-      "reports_tab"
-    ],
-    "pages": [
-      "admin_page",
-      "dashboard_page"
-    ]
-  },
-  {
-    "id": 2,
-    "name": "Admin",
-    "email": "admin@gmail.com",
-    "password": "$2b$08$TGBWcfg8ODlGrnFOYjnahe6SrSaMl9m5YBt6qLuS9qtTV7SX3zTRi",
-    "role": "admin",
-    "permissions": [
-      "management_tab"
-    ],
-    "pages": [
-      "admin_page"
-    ]
-  },
-  {
-    "id": 3,
-    "name": "User",
-    "email": "user@gmail.com",
-    "password": "$2b$08$HMbP78Ny5c1zaDFxDX18e.P7m3jUV2r/K8ZfJaz52YfenKUwnCHh6",
-    "role": "user",
-    "permissions": [],
-    "pages": [
-      "dashboard_page"
-    ]
-  },
-  {
-    "id": 4,
-    "name": "Testor",
-    "email": "testor@gmail.com",
-    "password": "$2b$08$B4AM8GYinpFErCorWndguOA82NQgcBFPUpFgtH3eLqoOzwIdyTare",
-    "role": "testor",
-    "permissions": [
       "reports_tab"
     ],
     "pages": [

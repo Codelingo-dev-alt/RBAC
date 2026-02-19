@@ -18,24 +18,5 @@
       "reports_tab"
     ],
     "isSystem": true
-  },
-  {
-    "id": "user",
-    "name": "User",
-    "permissions": [
-      "dashboard_page"
-    ],
-    "isSystem": true
-  },
-  {
-    "id": "testor",
-    "name": "Testor",
-    "permissions": [
-      "admin_page",
-      "dashboard_page",
-      "management_tab",
-      "reports_tab"
-    ],
-    "isSystem": false
   }
 ]

@@ -4,109 +4,90 @@ import { Layout } from "antd";
 const { Sider } = Layout;
 
 export const SideBarStyled = styled(Sider)`
-  flex: unset !important;
-  max-width: unset !important;
-  min-width: unset !important;
-  width: auto !important;
+  background-color: #fff !important;
+  border-right: 1px solid #f0f0f0;
+  transition: all 0.2s ease-in-out;
 
   .sidebar {
     background-color: #fff;
-    box-shadow: 1px 0 8px #00000026;
-    width: 276px;
     height: 100%;
     padding: 30px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 
     &__header {
       display: flex;
       align-items: center;
+      justify-content: ${props => (props.collapsed ? "center" : "space-between")};
       gap: 12px;
       margin-bottom: 24px;
+      min-height: 40px;
+      padding: 0 4px;
 
       h1 {
         font-size: 18px;
         color: #00a6fb;
         white-space: nowrap;
+        margin: 0;
+        opacity: ${props => (props.collapsed ? 0 : 1)};
+        visibility: ${props => (props.collapsed ? "hidden" : "visible")};
+        transition: opacity 0.3s, visibility 0.3s;
+        width: ${props => (props.collapsed ? "0" : "auto")};
       }
+    }
+
+    &__wrapper {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     &__setting {
-      position: absolute;
-      bottom: 30px;
-      width: 244px;
+      margin-top: auto;
+      padding-top: 24px;
+      margin-bottom: 0px;
       border-top: 1.5px solid #e2dadaff;
+      width: 100%;
+      display: flex;
+      justify-content: center;
     }
 
-    .setting__button {
-      cursor: pointer;
+    .logout-button {
+      width: 100%;
       display: flex;
       align-items: center;
-      margin-top: 24px;
-      padding-left: 24px;
-      border-radius: 10px;
-      gap: 8px;
-      background-color: transparent;
-      width: 244px;
-      height: 40px;
-      border: none;
-
-      &:hover {
-        background-color: #e6f4ff;
-        color: #1677ff;
+      justify-content: ${props => (props.collapsed ? "center" : "flex-start")};
+      gap: ${props => (props.collapsed ? "0" : "8px")};
+      transition: all 0.3s;
+      
+      span {
+        display: ${props => (props.collapsed ? "none" : "inline")};
       }
+    }
 
-      &:hover .setting__icon {
-        filter: invert(39%) sepia(94%) saturate(3000%) hue-rotate(205deg)
-          brightness(95%) contrast(101%);
-      }
+    .toggle-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      min-width: 32px;
     }
   }
 
   /* ANTD STYLES */
-  .menu-icon {
-    width: 16px;
-    height: 16px;
-  }
-
   .ant-menu {
     border: none !important;
   }
 
-  .ant-menu-item-only-child {
-    padding: 0 !important;
+  .ant-menu-item {
+    margin-inline: 0 !important;
+    width: 100% !important;
+    border-radius: 8px !important;
   }
 
   .ant-menu-title-content {
-    padding-left: 8px;
-  }
-
-  .ant-menu-submenu-arrow {
-    width: 9px;
-    height: 6px;
-  }
-
-  .ant-menu-submenu-title:hover .ant-menu-submenu-arrow {
-    color: #1677ff !important;
-    filter: invert(39%) sepia(94%) saturate(3000%) hue-rotate(205deg)
-      brightness(95%) contrast(101%);
-  }
-
-  .ant-menu-item:hover,
-  .ant-menu-submenu-title:hover {
-    background: #e6f4ff !important;
-  }
-
-  .ant-menu-item:hover .menu-icon,
-  .ant-menu-submenu-title:hover .menu-icon,
-  .ant-menu-item:hover .ant-menu-title-content,
-  .ant-menu-submenu-title:hover .ant-menu-title-content {
-    color: #1677ff !important;
-    filter: invert(39%) sepia(94%) saturate(3000%) hue-rotate(205deg)
-      brightness(95%) contrast(101%);
-  }
-
-  .ant-menu-item-selected .menu-icon,
-  .ant-menu-submenu-selected > .ant-menu-submenu-title .menu-icon {
-    filter: invert(39%) sepia(94%) saturate(3000%) hue-rotate(205deg)
-      brightness(95%) contrast(101%);
+    opacity: ${props => (props.collapsed ? 0 : 1)};
+    transition: opacity 0.3s;
   }
 `;

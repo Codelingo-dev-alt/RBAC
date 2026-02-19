@@ -1,41 +1,24 @@
-import { Table, Tag, type TableProps } from 'antd';
-import { useFetchUser } from '../../../shared/services/api';
-
-interface UserType {
-  id: number;
-  name: string;
-  email: string;
-  role: 'admin' | 'user' | 'editor';
-  password?: string;
-  permissions: string[];
-}
+import { Table, Tag } from 'antd';
+import { useUsers, User } from '../../../shared/services/api';
 
 const Dashboard = () => {
-  const { data, isLoading } = useFetchUser();
-  const users = data?.data || [];
+  const { data: users = [], isLoading } = useUsers();
 
-  const columns: TableProps<UserType>['columns'] = [
-    {
-      title: 'Name',
-      dataIndex: 'name',
-      key: 'name',
-      sorter: (a, b) => a.name.localeCompare(b.name),
+  const columns = [
+    { 
+      title: 'Name', 
+      dataIndex: 'name', 
+      sorter: (a: User, b: User) => a.name.localeCompare(b.name) 
     },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      key: 'email',
+    { 
+      title: 'Email', 
+      dataIndex: 'email' 
     },
-    {
-      title: 'Role',
-      dataIndex: 'role',
-      key: 'role',
-      render: (role) => (
-        <Tag color={role === 'admin' || role === 'superadmin'? 'volcano' : 'blue'} key={role}>
-          {role.toUpperCase()}
-        </Tag>
-      ),
-    },
+    { 
+      title: 'Role', 
+      dataIndex: 'role', 
+      render: (role: string) => <Tag color={['admin', 'superadmin'].includes(role) ? 'volcano' : 'blue'}>{role.toUpperCase()}</Tag> 
+    }
   ];
 
   return (
@@ -43,8 +26,7 @@ const Dashboard = () => {
       <h1>Dashboard</h1>
       <Table rowKey="id" dataSource={users} columns={columns} loading={isLoading} />
     </div>
-  )
-}
+  );
+};
 
-
-export default Dashboard
+export default Dashboard;

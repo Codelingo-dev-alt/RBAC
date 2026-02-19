@@ -25,35 +25,35 @@ export const privateRoutes = [
     element: HomePage,
   },
   {
-    path: routes.USERS_PAGE,
-    element: Dashboard,
-  },
-
-  {
     path: routes.DASHBOARD,
     element: Dashboard,
     access: ["dashboard_page"],
+    name: "Dashboard",
   },
 
   {
     path: "/admin-page",
     element: AdminPage,
     access: ["admin_page"],
+    name: "Admin",
     children: [
       {
         path: routes.ADMIN_PANEL_TAB,
         element: AdminPanel,
         access: ["admin_panel_tab"],
+        name: "Admin Panel",
       },
       {
         path: routes.MANAGEMENT_TAB,
         element: Management,
         access: ["management_tab"],
+        name: "Management",
       },
       {
         path: routes.REPORTS_TAB,
         element: Reports,
         access: ["reports_tab"],
+        name: "Reports",
       },
     ],
   },

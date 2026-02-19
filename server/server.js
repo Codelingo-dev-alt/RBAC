@@ -1,20 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 
-const authRoutes = require('./routes/auth');
-const userRoutes = require('./routes/users');
-const profileRoutes = require('./routes/profile');
-const rolesRoutes = require('./routes/roles');
-
 const app = express();
-const PORT = 4000;
-
 app.use(cors());
 app.use(express.json());
 
-app.use('/', authRoutes);
-app.use('/users', userRoutes);
-app.use('/profile', profileRoutes);
-app.use('/roles', rolesRoutes);
+app.use('/', require('./routes/auth'));
+app.use('/users', require('./routes/users'));
+app.use('/profile', require('./routes/profile'));
+app.use('/roles', require('./routes/roles'));
 
-app.listen(PORT, () => console.log(`RBAC API running at http://localhost:${PORT}`));
+app.listen(4000, () => console.log('Running on 4000'));

@@ -3,7 +3,7 @@ export const routes = {
   LOGIN: "/login",
   SING_UP: "/sign-up",
 
-  USERS_PAGE: "/users-page",
+
   PROFILE: "/profile",
 
   ADMIN_PAGE: "/admin-page",
