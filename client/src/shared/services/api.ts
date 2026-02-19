@@ -56,6 +56,10 @@ export const updateUser = (data: Partial<User> & { id: number }) => {
   return api.put(`users/${data.id}`, data);
 };
 
+export const createUser = (data: Partial<User> & { password?: string }) => {
+  return api.post("users", data);
+};
+
 export const signup = (data: {
   name: string;
   email: string;
@@ -72,6 +76,17 @@ export const getAllUser = () => {
   return api.get("users");
 };
 
+export const useUsers = () => {
+  return useQuery({
+    queryKey: ["users"],
+    queryFn: async () => {
+      const res = await getAllUser();
+      return res.data as User[];
+    },
+    staleTime: 60_000,
+  });
+};
+
 export const getProfile = () => {
   return api.get("profile");
 };
@@ -85,6 +100,17 @@ export interface Role {
 
 export const getAllRoles = () => {
   return api.get<Role[]>("roles");
+};
+
+export const useRoles = () => {
+  return useQuery({
+    queryKey: ["roles"],
+    queryFn: async () => {
+      const res = await getAllRoles();
+      return res.data as Role[];
+    },
+    staleTime: 60_000,
+  });
 };
 
 export const createRole = (data: { name: string; permissions: string[] }) => {

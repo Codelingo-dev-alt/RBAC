@@ -14,5 +14,49 @@
       "admin_page",
       "dashboard_page"
     ]
+  },
+  {
+    "id": 2,
+    "name": "Admin",
+    "email": "admin@gmail.com",
+    "password": "$2b$08$29TleKcUjWyMB/aOTrqIH.pXcFEmHR4XfxjvzObe0NeCQe4x7.uLK",
+    "role": "admin",
+    "permissions": [
+      "admin_page",
+      "dashboard_page",
+      "admin_panel_tab",
+      "management_tab",
+      "reports_tab"
+    ],
+    "pages": [
+      "admin_page"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "User",
+    "email": "user@gmail.com",
+    "password": "$2b$08$Cmimr9hOex9jESs6VRKTS.rikjqJEo8hbSGvDQ.YSNaQEYu5JdPMy",
+    "role": "user",
+    "permissions": [],
+    "pages": [
+      "dashboard_page"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Testor",
+    "email": "testor@gmail.com",
+    "password": "$2b$08$TjLtqXmSJOk1vt0fCGaXzevzfS0QihUD47FGflfA0mWPZoe29V5XW",
+    "role": "testor",
+    "permissions": [
+      "dashboard_page",
+      "admin_page",
+      "admin_panel_tab",
+      "reports_tab"
+    ],
+    "pages": [
+      "admin_page"
+    ]
   }
 ]

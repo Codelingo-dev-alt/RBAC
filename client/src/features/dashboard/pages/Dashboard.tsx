@@ -1,5 +1,5 @@
 import { Table, Tag } from 'antd';
-import { useUsers, User } from '../../../shared/services/api';
+import { useUsers, type User } from '../../../shared/services/api';
 
 const Dashboard = () => {
   const { data: users = [], isLoading } = useUsers();

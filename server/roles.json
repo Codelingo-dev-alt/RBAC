@@ -12,11 +12,20 @@
     "name": "Admin",
     "permissions": [
       "admin_page",
-      "dashboard_page",
       "admin_panel_tab",
-      "management_tab",
-      "reports_tab"
+      "management_tab"
     ],
     "isSystem": true
+  },
+  {
+    "id": "testor",
+    "name": "Testor",
+    "permissions": [
+      "dashboard_page",
+      "admin_page",
+      "admin_panel_tab",
+      "reports_tab"
+    ],
+    "isSystem": false
   }
 ]

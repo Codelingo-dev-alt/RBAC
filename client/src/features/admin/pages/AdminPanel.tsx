@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Table, message, Select, Tag, Popconfirm, Button, Modal, Form, Input } from 'antd';
-import { useUsers, useRoles, updateUser, deleteUser, createUser, User, Role } from '../../../shared/services/api';
+import { useUsers, useRoles, updateUser, deleteUser, createUser, type User } from '../../../shared/services/api';
 import useAuthStore from '../../../app/store/authSlice';
 import { FaRegTrashAlt, FaEdit } from "react-icons/fa";
 import { useQueryClient } from '@tanstack/react-query';

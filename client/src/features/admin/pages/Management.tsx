@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Popconfirm, Space, Table, message } from "antd";
 import { DeleteOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import CreateRoleModal from "../components/CreateRoleModal";
-import { deleteRole, useRoles, updateRole, Role } from "../../../shared/services/api";
+import { deleteRole, useRoles, updateRole, type Role } from "../../../shared/services/api";
 import useAuthStore from "../../../app/store/authSlice";
 import { privateRoutes } from "../../../app/router/route";
 import { useQueryClient } from "@tanstack/react-query";
