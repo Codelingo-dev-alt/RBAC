@@ -63,7 +63,7 @@
     "id": 5,
     "name": "Akbar",
     "email": "akbar@gmail.com",
-    "password": "$2b$08$/.jxoxAXydLgwT9BNUyxIuFLHliU0LgyLEpPfIGFD75BQx/aOw5W.",
+    "password": "$2b$08$wZ7mL0fYw4Bso7PW6NCpxOGYwSIj/NTXjB.4t64OPpiMi31vwcaDy",
     "role": "akbar",
     "permissions": [
       "admin_page",
@@ -71,7 +71,7 @@
       "management_tab"
     ],
     "pages": [
-      "dashboard_page"
+      "admin_page"
     ]
   }
 ]

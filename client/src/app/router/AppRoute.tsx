@@ -33,7 +33,11 @@ const AppRoute = () => {
                         <Route
                             key={child.path}
                             path={child.path}
-                            element={<child.element />}
+                            element={
+                                <PrivateRoute access={child.access} withLayout={false}>
+                                    <child.element />
+                                </PrivateRoute>
+                            }
                         />
                     ))}
                 </Route>

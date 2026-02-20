@@ -24,17 +24,13 @@ const AdminPanel = () => {
     try {
       const role = roles.find(r => r.id === roleId);
       if (!role && roleId !== 'user') return;
-      const pagesByRole: Record<string, string[]> = {
-        superadmin: ['admin_page'],
-        admin: ['admin_page'],
-        testor: ['dashboard_page'],
-      };
+      const pages = role?.permissions?.includes('admin_page') ? ['admin_page'] : ['dashboard_page'];
 
       await updateUser({
         id: userId,
         role: roleId,
         permissions: role?.permissions || [],
-        pages: pagesByRole[roleId] || ['dashboard_page']
+        pages
       });
       message.success("Role updated");
       queryClient.invalidateQueries({ queryKey: ["users"] });
