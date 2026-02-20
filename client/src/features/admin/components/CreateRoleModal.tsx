@@ -3,7 +3,13 @@ import { Modal, Form, Input, Checkbox, message } from 'antd';
 import { createRole } from '../../../shared/services/api';
 import { privateRoutes } from '../../../app/router/route';
 
-const CreateRoleModal = ({ isVisible, onClose, onRoleCreated }: any) => {
+interface CreateRoleModalProps {
+  isVisible: boolean;
+  onClose: () => void;
+  onRoleCreated?: () => void;
+}
+
+const CreateRoleModal = ({ isVisible, onClose, onRoleCreated }: CreateRoleModalProps) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
@@ -21,8 +27,9 @@ const CreateRoleModal = ({ isVisible, onClose, onRoleCreated }: any) => {
       form.resetFields();
       onClose();
       onRoleCreated?.();
-    } catch (err: any) {
-      message.error(err.response?.data?.error || "Failed to create role");
+    } catch (err) {
+      message.error("Failed to create role");
+      console.error(err);
     } finally {
       setLoading(false);
     }

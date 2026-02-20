@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Checkbox, Popconfirm, Space, Table, message } from "antd";
 import { DeleteOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import CreateRoleModal from "../components/CreateRoleModal";
@@ -8,10 +8,12 @@ import { privateRoutes } from "../../../app/router/route";
 import { useQueryClient } from "@tanstack/react-query";
 
 const Management = () => {
+
   const queryClient = useQueryClient();
+
   const { role: currentUserRole } = useAuthStore();
   const { data: roles = [], isLoading } = useRoles();
-  const [drafts, setDrafts] = useState<Record<string, string[]>>({});
+  const [draftOverrides, setDraftOverrides] = useState<Record<string, string[]>>({});
 
   const OPTIONS = useMemo(() => {
     const pages = privateRoutes
@@ -19,23 +21,28 @@ const Management = () => {
       .map(r => ({ label: r.name || r.path, value: r.access![0] }));
     const tabs = privateRoutes
       .flatMap(p => (p.children || []).map(c => ({ label: c.name, value: c.access?.[0] || "" })))
-      .filter(o => o.value);
+      .filter(o => o.value !== "");
     return [...pages, ...tabs];
   }, []);
 
-  useEffect(() => {
+  const baseDrafts = useMemo(() => {
     const nextDrafts: Record<string, string[]> = {};
-    roles.forEach(r => nextDrafts[r.id] = r.permissions || []);
-    setDrafts(nextDrafts);
+    roles.forEach((r) => {
+      nextDrafts[r.id] = r.permissions || [];
+    });
+    return nextDrafts;
   }, [roles]);
+
+  const getDraftPermissions = (roleId: string) => draftOverrides[roleId] ?? baseDrafts[roleId] ?? [];
 
   const handleSave = async (role: Role) => {
     try {
-      await updateRole(role.id, { permissions: drafts[role.id] });
+      await updateRole(role.id, { permissions: getDraftPermissions(role.id) });
       message.success("Updated");
       queryClient.invalidateQueries({ queryKey: ["roles"] });
     } catch (err) {
       message.error("Failed to update");
+      console.error(err);
     }
   };
 
@@ -46,6 +53,7 @@ const Management = () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
     } catch (err) {
       message.error("Delete failed");
+      console.error(err);
     }
   };
 
@@ -54,24 +62,29 @@ const Management = () => {
     return currentUserRole === 'admin' && !role.isSystem && !['admin', 'superadmin'].includes(role.id);
   };
 
+  const visibleRoles = useMemo(
+    () => (currentUserRole === "admin" ? roles.filter((r) => !["admin", "superadmin"].includes(r.id)) : roles),
+    [currentUserRole, roles]
+  );
+
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const columns = [
     { title: "Role Name", dataIndex: "name" },
     {
       title: "Permissions",
-      render: (_: any, role: Role) => (
+      render: (_value: unknown, role: Role) => (
         <Checkbox.Group
-          options={OPTIONS.filter(o => currentUserRole === 'superadmin' || !['admin_page', 'management_tab', 'admin_panel_tab'].includes(o.value))}
-          value={drafts[role.id] || []}
+          options={OPTIONS}
+          value={getDraftPermissions(role.id)}
           disabled={!canAction(role)}
-          onChange={checked => setDrafts(prev => ({ ...prev, [role.id]: checked as string[] }))}
+          onChange={checked => setDraftOverrides(prev => ({ ...prev, [role.id]: checked as string[] }))}
         />
       ),
     },
     {
       title: "Actions",
-      render: (_: any, role: Role) => (
+      render: (_value: unknown, role: Role) => (
         <Space>
           <Button type="primary" icon={<SaveOutlined />} disabled={!canAction(role)} onClick={() => handleSave(role)}>Save</Button>
           <Popconfirm title="Delete?" onConfirm={() => handleDelete(role.id)} disabled={!canAction(role)}>
@@ -89,7 +102,7 @@ const Management = () => {
           Create Role
         </Button>
       </div>
-      <Table rowKey="id" loading={isLoading} dataSource={roles} columns={columns} pagination={false} />
+      <Table rowKey="id" loading={isLoading} dataSource={visibleRoles} columns={columns} pagination={false} />
       <CreateRoleModal isVisible={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onRoleCreated={() => { setIsCreateModalOpen(false); queryClient.invalidateQueries({ queryKey: ["roles"] }); }} />
     </>
   );

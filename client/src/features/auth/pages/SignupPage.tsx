@@ -3,18 +3,26 @@ import { signup } from "../../../shared/services/api";
 import { Link, useNavigate } from "react-router-dom";
 import useAuthStore from "../../../app/store/authSlice";
 
+interface SignupFormValues {
+  name: string;
+  email: string;
+  password: string;
+}
+
 export default function SignupPage() {
   const navigate = useNavigate();
   const { loginSuccess } = useAuthStore();
 
-  const onFinish = async (values: any) => {
+  const onFinish = async (values: SignupFormValues) => {
     try {
       const { data } = await signup(values);
       loginSuccess(data);
       message.success("Signed up successfully!");
       navigate("/");
-    } catch (err: any) {
-      message.error(err.response?.data?.error || "Signup failed");
+    } catch (err: unknown) {
+      message.error("Sign up failed");
+      console.log(err);
+      navigate("/sign-up");
     }
   };
 

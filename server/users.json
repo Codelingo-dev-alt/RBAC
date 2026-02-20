@@ -58,5 +58,20 @@
     "pages": [
       "admin_page"
     ]
+  },
+  {
+    "id": 5,
+    "name": "Akbar",
+    "email": "akbar@gmail.com",
+    "password": "$2b$08$/.jxoxAXydLgwT9BNUyxIuFLHliU0LgyLEpPfIGFD75BQx/aOw5W.",
+    "role": "akbar",
+    "permissions": [
+      "admin_page",
+      "admin_panel_tab",
+      "management_tab"
+    ],
+    "pages": [
+      "dashboard_page"
+    ]
   }
 ]

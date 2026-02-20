@@ -1,23 +1,24 @@
 import { Menu, Button } from "antd";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
 import { FaAngleLeft, FaAngleRight, FaSignOutAlt, FaHome, FaUserShield, FaChartBar } from "react-icons/fa";
 import { SideBarStyled } from "./style";
 import useAuthStore from '../../../app/store/authSlice';
 
-const Sidebar = ({ collapsed, setCollapsed }: any) => {
+interface SidebarProps {
+    collapsed: boolean;
+    setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const Sidebar = ({ collapsed, setCollapsed }: SidebarProps) => {
     const navigate = useNavigate();
     const location = useLocation();
     const { logout, pages } = useAuthStore();
-    const [selectedKey, setSelectedKey] = useState("");
 
     const items = [
         { key: "/", label: "Home", icon: <FaHome /> },
         { key: "/admin-page", label: "Admin Page", icon: <FaUserShield />, disabled: !pages.includes("admin_page") },
         { key: "/dashboard-page", label: "Dashboard", icon: <FaChartBar />, disabled: !pages.includes("dashboard_page") },
     ];
-
-    useEffect(() => { setSelectedKey(location.pathname); }, [location.pathname]);
 
     return (
         <SideBarStyled collapsed={collapsed} width={276} theme="light">
@@ -27,7 +28,7 @@ const Sidebar = ({ collapsed, setCollapsed }: any) => {
                     <Button type="text" onClick={() => setCollapsed(!collapsed)} icon={collapsed ? <FaAngleRight /> : <FaAngleLeft />} />
                 </div>
                 <div className="sidebar__wrapper">
-                    <Menu mode="inline" items={items} selectedKeys={[selectedKey]} onClick={({ key }) => navigate(key)} />
+                    <Menu mode="inline" items={items} selectedKeys={[location.pathname]} onClick={({ key }) => navigate(key)} />
                 </div>
                 <div className="sidebar__setting">
                     <Button danger onClick={() => { logout(); navigate("/login"); }} icon={<FaSignOutAlt />}>

@@ -6,6 +6,7 @@ import { FaRegTrashAlt, FaEdit } from "react-icons/fa";
 import { useQueryClient } from '@tanstack/react-query';
 
 const AdminPanel = () => {
+
   const queryClient = useQueryClient();
   const { data: users = [], isLoading: usersLoading } = useUsers();
   const { data: roles = [], isLoading: rolesLoading } = useRoles();
@@ -23,17 +24,23 @@ const AdminPanel = () => {
     try {
       const role = roles.find(r => r.id === roleId);
       if (!role && roleId !== 'user') return;
-      
+      const pagesByRole: Record<string, string[]> = {
+        superadmin: ['admin_page'],
+        admin: ['admin_page'],
+        testor: ['dashboard_page'],
+      };
+
       await updateUser({
         id: userId,
         role: roleId,
         permissions: role?.permissions || [],
-        pages: role?.permissions.includes('admin_page') ? ['admin_page'] : ['dashboard_page']
+        pages: pagesByRole[roleId] || ['dashboard_page']
       });
       message.success("Role updated");
       queryClient.invalidateQueries({ queryKey: ["users"] });
     } catch (err) {
       message.error("Update failed");
+      console.error(err);
     }
   };
 
@@ -44,6 +51,7 @@ const AdminPanel = () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     } catch (err) {
       message.error("Delete failed");
+      console.error(err);
     }
   };
 
@@ -58,8 +66,9 @@ const AdminPanel = () => {
       }
       setModalOpen(false);
       queryClient.invalidateQueries({ queryKey: ["users"] });
-    } catch (err: any) {
-      message.error(err.response?.data?.error || "Operation failed");
+    } catch (err) {
+      message.error("Operation failed");
+      console.error(err);
     }
   };
 
@@ -74,7 +83,7 @@ const AdminPanel = () => {
     },
     {
       title: 'Role Action',
-      render: (_: any, record: User) => (
+      render: (_: unknown, record: User) => (
         <Select
           value={record.role}
           style={{ width: 120 }}
@@ -88,7 +97,7 @@ const AdminPanel = () => {
     },
     {
       title: "Actions",
-      render: (_: any, record: User) => (
+      render: (_: unknown, record: User) => (
         <div style={{ display: 'flex', gap: 8 }}>
           <Popconfirm title="Delete?" onConfirm={() => handleDelete(record.id)} disabled={!canAction(record)}>
             <Button type="text" danger icon={<FaRegTrashAlt />} disabled={!canAction(record)} />

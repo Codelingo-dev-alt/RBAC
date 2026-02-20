@@ -3,7 +3,9 @@ import { Layout } from "antd";
 import { ContentContainer } from "./style";
 import Sidebar from "../sidebar";
 
-const MainLayout = ({ children }: { children: React.ReactNode }) => {
+type childerenProps = { children: React.ReactNode };
+
+const MainLayout = ({ children }: childerenProps) => {
     const [collapsed, setCollapsed] = useState(false);
     return (
         <Layout style={{ minHeight: "100vh" }}>

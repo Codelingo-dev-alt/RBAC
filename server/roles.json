@@ -22,9 +22,17 @@
     "name": "Testor",
     "permissions": [
       "dashboard_page",
+      "reports_tab"
+    ],
+    "isSystem": false
+  },
+  {
+    "id": "akbar",
+    "name": "Akbar",
+    "permissions": [
       "admin_page",
       "admin_panel_tab",
-      "reports_tab"
+      "management_tab"
     ],
     "isSystem": false
   }

@@ -13,6 +13,13 @@ export interface User {
   pages: string[];
 }
 
+export interface Role {
+  id: string;
+  name: string;
+  permissions: string[];
+  isSystem: boolean;
+}
+
 export const useFetchUser = () => {
   return useQuery({
     queryKey: ["fetchUser"],
@@ -45,8 +52,9 @@ api.interceptors.response.use(
       useAuthStore.getState().logout();
     }
     return Promise.reject(error);
-  }
+  },
 );
+
 
 export const login = (data: { email: string; password: string }) => {
   return api.post("/login", data);
@@ -72,9 +80,6 @@ export const deleteUser = (userId: number) => {
   return api.delete(`users/${userId}`);
 };
 
-export const getAllUser = () => {
-  return api.get("users");
-};
 
 export const useUsers = () => {
   return useQuery({
@@ -87,20 +92,10 @@ export const useUsers = () => {
   });
 };
 
-export const getProfile = () => {
-  return api.get("profile");
+export const getAllUser = () => {
+  return api.get("users");
 };
 
-export interface Role {
-  id: string;
-  name: string;
-  permissions: string[];
-  isSystem: boolean;
-}
-
-export const getAllRoles = () => {
-  return api.get<Role[]>("roles");
-};
 
 export const useRoles = () => {
   return useQuery({
@@ -113,11 +108,19 @@ export const useRoles = () => {
   });
 };
 
+export const getAllRoles = () => {
+  return api.get<Role[]>("roles");
+};
+
+
 export const createRole = (data: { name: string; permissions: string[] }) => {
   return api.post<Role>("roles", data);
 };
 
-export const updateRole = (id: string, data: { name?: string; permissions?: string[] }) => {
+export const updateRole = (
+  id: string,
+  data: { name?: string; permissions?: string[] },
+) => {
   return api.put<Role>(`roles/${id}`, data);
 };
 

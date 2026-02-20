@@ -3,11 +3,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../../../shared/services/api';
 import useAuthStore from '../../../app/store/authSlice';
 
+interface LoginFormValues {
+  email: string;
+  password: string;
+}
+
 const LoginPage = () => {
   const { loginSuccess } = useAuthStore();
   const navigate = useNavigate();
 
-  const onFinish = async (values: any) => {
+  const onFinish = async (values: LoginFormValues) => {
     try {
       const { data } = await login(values);
       loginSuccess(data);
@@ -15,6 +20,7 @@ const LoginPage = () => {
       navigate("/");
     } catch (err) {
       message.error('Login failed');
+      console.log(err);
     }
   };
 
