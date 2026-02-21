@@ -1,6 +1,8 @@
+import "./style.css";
+
 const Reports = () => {
     return (
-        <div style={{ padding: 20 }}>
+        <div className="analytics-container">
             <h2>Reports Page</h2>
             <p>Working on it.</p>
         </div>

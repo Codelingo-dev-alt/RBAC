@@ -1,0 +1,122 @@
+.admin-page-container {
+  padding: 20px;
+}
+
+.admin-page-tabs {
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.admin-nav-link {
+  padding: 10px 20px;
+  text-decoration: none;
+  color: #555;
+  font-weight: normal;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.admin-nav-link.active {
+  border-bottom: 2px solid blue;
+  color: blue;
+  font-weight: bold;
+}
+
+.admin-nav-link.disabled {
+  color: #C0C0C0;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.role-select {
+  width: 120px;
+}
+
+.action-buttons-container {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-panel-container {
+  padding: 20px;
+}
+
+.admin-panel-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.analytics-container {
+  padding: 20px;
+}
+
+.management-header {
+  margin-bottom: 12px;
+}
+
+.management-table-shell {
+  border: 2px solid #1f2937;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.management-summary-table .ant-table-thead > tr > th {
+  font-weight: 700;
+  border-bottom: 2px solid #1f2937;
+}
+
+.management-summary-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #d1d5db;
+}
+
+.permission-collapse .ant-collapse-item {
+  border-bottom: 1px solid #d1d5db;
+}
+
+.permission-collapse .ant-collapse-header {
+  padding: 12px 16px !important;
+}
+
+.page-row-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.tab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px 16px;
+  padding: 4px 0;
+}
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.create-role-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.create-role-summary {
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.create-role-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #b45309;
+}

@@ -1,45 +1,115 @@
 import { useMemo, useState } from "react";
-import { Button, Checkbox, Popconfirm, Space, Table, message } from "antd";
-import { DeleteOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
+import { Button, Checkbox, Collapse, Modal, Popconfirm, Space, Table, Tooltip, message } from "antd";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import CreateRoleModal from "../components/CreateRoleModal";
 import { deleteRole, useRoles, updateRole, type Role } from "../../../shared/services/api";
 import useAuthStore from "../../../app/store/authSlice";
 import { privateRoutes } from "../../../app/router/route";
 import { useQueryClient } from "@tanstack/react-query";
+import "./style.css";
+
+interface PermissionTab {
+  key: string;
+  name: string;
+}
+
+interface PermissionPage {
+  key: string;
+  name: string;
+  pagePermission?: string;
+  tabs: PermissionTab[];
+}
 
 const Management = () => {
-
   const queryClient = useQueryClient();
 
   const { role: currentUserRole } = useAuthStore();
   const { data: roles = [], isLoading } = useRoles();
-  const [draftOverrides, setDraftOverrides] = useState<Record<string, string[]>>({});
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [modalPermissions, setModalPermissions] = useState<string[]>([]);
+  const [expandedPages, setExpandedPages] = useState<string[]>([]);
 
-  const OPTIONS = useMemo(() => {
-    const pages = privateRoutes
-      .filter(r => r.access?.[0])
-      .map(r => ({ label: r.name || r.path, value: r.access![0] }));
-    const tabs = privateRoutes
-      .flatMap(p => (p.children || []).map(c => ({ label: c.name, value: c.access?.[0] || "" })))
-      .filter(o => o.value !== "");
-    return [...pages, ...tabs];
+  const permissionPages = useMemo<PermissionPage[]>(() => {
+    return privateRoutes.reduce<PermissionPage[]>((pages, route) => {
+      const pagePermission = route.access?.[0];
+      const tabs =
+        route.children
+          ?.map((child) => ({
+            key: child.access?.[0] || "",
+            name: child.name || child.path,
+          }))
+          .filter((tab) => tab.key !== "") || [];
+
+      if (!pagePermission && tabs.length === 0) {
+        return pages;
+      }
+
+      pages.push({
+        key: route.path,
+        name: route.name || route.path,
+        pagePermission,
+        tabs,
+      });
+      return pages;
+    }, []);
   }, []);
 
-  const baseDrafts = useMemo(() => {
-    const nextDrafts: Record<string, string[]> = {};
-    roles.forEach((r) => {
-      nextDrafts[r.id] = r.permissions || [];
+  const permissionCounts = useMemo(() => {
+    const pages = permissionPages
+      .map((page) => page.pagePermission)
+      .filter((permission): permission is string => Boolean(permission));
+    const tabs = permissionPages.flatMap((page) => page.tabs.map((tab) => tab.key));
+    return { pages, tabs };
+  }, [permissionPages]);
+
+  const openEditModal = (role: Role) => {
+    setEditingRole(role);
+    setModalPermissions([...(role.permissions || [])]);
+    const expandedByDefault = permissionPages.filter((page) => page.tabs.length > 0).map((page) => page.key);
+    setExpandedPages(expandedByDefault);
+  };
+
+  const closeEditModal = () => {
+    setEditingRole(null);
+    setModalPermissions([]);
+    setExpandedPages([]);
+  };
+
+  const updateModalPermission = (permission: string, checked: boolean) => {
+    setModalPermissions((prev) => {
+      const hasPermission = prev.includes(permission);
+      if (checked && !hasPermission) {
+        return [...prev, permission];
+      }
+      if (!checked && hasPermission) {
+        return prev.filter((item) => item !== permission);
+      }
+      return prev;
     });
-    return nextDrafts;
-  }, [roles]);
+  };
 
-  const getDraftPermissions = (roleId: string) => draftOverrides[roleId] ?? baseDrafts[roleId] ?? [];
+  const togglePagePermissions = (page: PermissionPage, checked: boolean) => {
+    const values = [page.pagePermission, ...page.tabs.map((tab) => tab.key)].filter(
+      (value): value is string => Boolean(value),
+    );
+    setModalPermissions((prev) => {
+      if (checked) {
+        return [...new Set([...prev, ...values])];
+      }
+      return prev.filter((value) => !values.includes(value));
+    });
+  };
 
-  const handleSave = async (role: Role) => {
+  const handleSaveModal = async () => {
+    if (!editingRole) {
+      return;
+    }
     try {
-      await updateRole(role.id, { permissions: getDraftPermissions(role.id) });
+      await updateRole(editingRole.id, { permissions: modalPermissions });
       message.success("Updated");
       queryClient.invalidateQueries({ queryKey: ["roles"] });
+      closeEditModal();
     } catch (err) {
       message.error("Failed to update");
       console.error(err);
@@ -67,28 +137,38 @@ const Management = () => {
     [currentUserRole, roles]
   );
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-
   const columns = [
-    { title: "Role Name", dataIndex: "name" },
     {
-      title: "Permissions",
-      render: (_value: unknown, role: Role) => (
-        <Checkbox.Group
-          options={OPTIONS}
-          value={getDraftPermissions(role.id)}
-          disabled={!canAction(role)}
-          onChange={checked => setDraftOverrides(prev => ({ ...prev, [role.id]: checked as string[] }))}
-        />
-      ),
+      title: "Role Name",
+      dataIndex: "name",
+      className: "management-table-header-cell",
+    },
+    {
+      title: "Pages",
+      className: "management-table-header-cell",
+      render: (_value: unknown, role: Role) =>
+        permissionCounts.pages.filter((permission) => role.permissions.includes(permission)).length,
+    },
+    {
+      title: "Tabs",
+      className: "management-table-header-cell",
+      render: (_value: unknown, role: Role) =>
+        permissionCounts.tabs.filter((permission) => role.permissions.includes(permission)).length,
     },
     {
       title: "Actions",
+      className: "management-table-header-cell",
       render: (_value: unknown, role: Role) => (
         <Space>
-          <Button type="primary" icon={<SaveOutlined />} disabled={!canAction(role)} onClick={() => handleSave(role)}>Save</Button>
+          <Tooltip title="Edit">
+            <Button
+              icon={<EditOutlined />}
+              disabled={!canAction(role)}
+              onClick={() => openEditModal(role)}
+            />
+          </Tooltip>
           <Popconfirm title="Delete?" onConfirm={() => handleDelete(role.id)} disabled={!canAction(role)}>
-            <Button danger icon={<DeleteOutlined />} disabled={!canAction(role)}>Delete</Button>
+            <Button danger icon={<DeleteOutlined />} disabled={!canAction(role)} />
           </Popconfirm>
         </Space>
       ),
@@ -97,13 +177,97 @@ const Management = () => {
 
   return (
     <>
-      <div style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsCreateModalOpen(true)} disabled={currentUserRole !== 'superadmin'}>
+      <div className="management-header">
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => setIsCreateModalOpen(true)}
+          disabled={!["admin", "superadmin"].includes(currentUserRole || "")}
+        >
           Create Role
         </Button>
       </div>
-      <Table rowKey="id" loading={isLoading} dataSource={visibleRoles} columns={columns} pagination={false} />
-      <CreateRoleModal isVisible={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onRoleCreated={() => { setIsCreateModalOpen(false); queryClient.invalidateQueries({ queryKey: ["roles"] }); }} />
+      <div className="management-table-shell">
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          dataSource={visibleRoles}
+          columns={columns}
+          pagination={false}
+          className="management-summary-table"
+        />
+      </div>
+      <Modal
+        title={`Pages${editingRole ? ` - ${editingRole.name}` : ""}`}
+        open={Boolean(editingRole)}
+        onCancel={closeEditModal}
+        width={820}
+        footer={
+          <Space>
+            <Button onClick={closeEditModal}>Cancel</Button>
+            <Button type="primary" onClick={handleSaveModal} disabled={!editingRole || !canAction(editingRole)}>
+              Save Changes
+            </Button>
+          </Space>
+        }
+      >
+        <Collapse
+          activeKey={expandedPages}
+          onChange={(keys) => setExpandedPages(Array.isArray(keys) ? (keys as string[]) : [keys as string])}
+          className="permission-collapse"
+          items={permissionPages.map((page) => {
+            const sectionPermissions = [page.pagePermission, ...page.tabs.map((tab) => tab.key)].filter(
+              (permission): permission is string => Boolean(permission),
+            );
+            const checkedCount = sectionPermissions.filter((permission) => modalPermissions.includes(permission)).length;
+            const masterChecked = checkedCount > 0 && checkedCount === sectionPermissions.length;
+            const isIndeterminate = checkedCount > 0 && checkedCount < sectionPermissions.length;
+            const hasChildren = page.tabs.length > 0;
+
+            return {
+              key: page.key,
+              collapsible: hasChildren ? "header" : "disabled",
+              label: (
+                <div className="page-row-header">
+                  <Checkbox
+                    checked={masterChecked}
+                    indeterminate={isIndeterminate}
+                    onChange={(event) => togglePagePermissions(page, event.target.checked)}
+                    disabled={!editingRole || !canAction(editingRole)}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {page.name}
+                  </Checkbox>
+                </div>
+              ),
+              children: (
+                <div className="tab-grid">
+                  {page.tabs.map((tab) => (
+                    <label key={tab.key} className="tab-item">
+                      <Checkbox
+                        checked={modalPermissions.includes(tab.key)}
+                        onChange={(event) => updateModalPermission(tab.key, event.target.checked)}
+                        disabled={!editingRole || !canAction(editingRole)}
+                      >
+                        {tab.name}
+                      </Checkbox>
+                    </label>
+                  ))}
+                </div>
+              ),
+              showArrow: hasChildren,
+            };
+          })}
+        />
+      </Modal>
+      <CreateRoleModal
+        isVisible={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onRoleCreated={() => {
+          setIsCreateModalOpen(false);
+          queryClient.invalidateQueries({ queryKey: ["roles"] });
+        }}
+      />
     </>
   );
 };

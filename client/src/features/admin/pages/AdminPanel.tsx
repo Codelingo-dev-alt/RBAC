@@ -4,6 +4,7 @@ import { useUsers, useRoles, updateUser, deleteUser, createUser, type User } fro
 import useAuthStore from '../../../app/store/authSlice';
 import { FaRegTrashAlt, FaEdit } from "react-icons/fa";
 import { useQueryClient } from '@tanstack/react-query';
+import "./style.css";
 
 const AdminPanel = () => {
 
@@ -24,7 +25,7 @@ const AdminPanel = () => {
     try {
       const role = roles.find(r => r.id === roleId);
       if (!role && roleId !== 'user') return;
-      const pages = role?.permissions?.includes('admin_page') ? ['admin_page'] : ['dashboard_page'];
+      const pages = role?.permissions?.filter((permission) => permission.endsWith("_page")) || ["dashboard_page"];
 
       await updateUser({
         id: userId,
@@ -82,7 +83,7 @@ const AdminPanel = () => {
       render: (_: unknown, record: User) => (
         <Select
           value={record.role}
-          style={{ width: 120 }}
+          className="role-select"
           onChange={(val) => handleRoleChange(record.id, val)}
           disabled={!canAction(record)}
           options={roles
@@ -94,7 +95,7 @@ const AdminPanel = () => {
     {
       title: "Actions",
       render: (_: unknown, record: User) => (
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="action-buttons-container">
           <Popconfirm title="Delete?" onConfirm={() => handleDelete(record.id)} disabled={!canAction(record)}>
             <Button type="text" danger icon={<FaRegTrashAlt />} disabled={!canAction(record)} />
           </Popconfirm>
@@ -109,8 +110,8 @@ const AdminPanel = () => {
   ];
 
   return (
-    <div style={{ padding: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+    <div className="admin-panel-container">
+      <div className="admin-panel-header">
         <h2>User Management</h2>
         <Button type="primary" onClick={() => { setEditingUser(null); form.resetFields(); setModalOpen(true); }}>
           Add New User
@@ -119,9 +120,29 @@ const AdminPanel = () => {
       <Table dataSource={users} columns={columns} rowKey="id" loading={usersLoading || rolesLoading} />
       <Modal title={editingUser ? "Edit User" : "Add User"} open={isModalOpen} onOk={form.submit} onCancel={() => setModalOpen(false)}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Form.Item name="name" label="Name" rules={[{ required: true }]}><Input /></Form.Item>
-          <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}><Input /></Form.Item>
-          {!editingUser && <Form.Item name="password" label="Password" rules={[{ required: true }]}><Input.Password /></Form.Item>}
+          <Form.Item
+            name="name"
+            label="Name"
+            rules={[{ required: true }]}
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            name="email"
+            label="Email"
+            rules={[{ required: true, type: 'email' }]}
+          >
+            <Input />
+          </Form.Item>
+          {!editingUser && (
+            <Form.Item
+              name="password"
+              label="Password"
+              rules={[{ required: true }]}
+            >
+              <Input.Password />
+            </Form.Item>
+          )}
         </Form>
       </Modal>
     </div>

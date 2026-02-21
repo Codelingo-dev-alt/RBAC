@@ -1,6 +1,7 @@
 import { Outlet, NavLink, useLocation, Navigate } from "react-router-dom";
 import useAuthStore from "../../../app/store/authSlice";
 import { hasAnyAccess } from "../../../shared/utils/permissions";
+import "./style.css";
 
 const TABS = [
   { name: "Admin Panel", path: "admin-panel-tab", access: "admin_panel_tab" },
@@ -28,10 +29,10 @@ const AdminPage = () => {
   }
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="admin-page-container">
       <h2>Admin Portal</h2>
 
-      <div style={{ borderBottom: "1px solid #ccc", marginBottom: "20px", display: 'flex' }}>
+      <div className="admin-page-tabs">
         {TABS.map((tab) => {
           const isAllowed = allowedTabs.includes(tab);
 
@@ -40,15 +41,9 @@ const AdminPage = () => {
               key={tab.path}
               to={isAllowed ? `/admin-page/${tab.path}` : '#'}
               onClick={(e) => !isAllowed && e.preventDefault()}
-              style={({ isActive }) => ({
-                padding: "10px 20px",
-                textDecoration: "none",
-                borderBottom: isActive && isAllowed ? "2px solid blue" : "none",
-                color: isAllowed ? (isActive ? "blue" : "#555") : "#C0C0C0",
-                fontWeight: isAllowed && isActive ? "bold" : "normal",
-                cursor: isAllowed ? "pointer" : "not-allowed",
-                opacity: isAllowed ? 1 : 0.6,
-              })}
+              className={({ isActive }) =>
+                `admin-nav-link ${isActive && isAllowed ? "active" : ""} ${!isAllowed ? "disabled" : ""}`
+              }
             >
               {tab.name}
             </NavLink>

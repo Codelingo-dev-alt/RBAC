@@ -1,5 +1,6 @@
 import { Table, Tag } from 'antd';
 import { useUsers, type User } from '../../../shared/services/api';
+import "./style.css";
 
 const Dashboard = () => {
   const { data: users = [], isLoading } = useUsers();
@@ -22,7 +23,7 @@ const Dashboard = () => {
   ];
 
   return (
-    <div style={{ padding: 20 }}>
+    <div className="dashboard-container">
       <h1>Dashboard</h1>
       <Table rowKey="id" dataSource={users} columns={columns} loading={isLoading} />
     </div>
