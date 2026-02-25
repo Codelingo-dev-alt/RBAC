@@ -3,9 +3,6 @@ export const routes = {
   LOGIN: "/login",
   SING_UP: "/sign-up",
 
-
-  PROFILE: "/profile",
-
   ADMIN_PAGE: "/admin-page",
   ANALYTICS: "/analytics-page",
   PRODUCTS: "/products-page",
@@ -17,4 +14,5 @@ export const routes = {
   ADMIN_PANEL_TAB: "admin-panel-tab",
   MANAGEMENT_TAB: "management-tab",
   REPORTS_TAB: "reports-tab",
+  
 };

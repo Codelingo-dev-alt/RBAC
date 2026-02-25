@@ -6,12 +6,9 @@
     "password": "$2b$08$zUTChFX0UYScGlGvseCzduiRczo0fO.fvy6eJP911bUoOvfSa43eK",
     "role": "superadmin",
     "permissions": [
-      "admin_panel_tab",
-      "management_tab",
-      "reports_tab"
+      "all"
     ],
     "pages": [
-      "admin_page",
       "dashboard_page"
     ]
   },
@@ -45,33 +42,54 @@
   },
   {
     "id": 4,
-    "name": "Testor",
-    "email": "testor@gmail.com",
-    "password": "$2b$08$TjLtqXmSJOk1vt0fCGaXzevzfS0QihUD47FGflfA0mWPZoe29V5XW",
-    "role": "testor",
-    "permissions": [
-      "dashboard_page",
-      "admin_page",
-      "admin_panel_tab",
-      "reports_tab"
-    ],
-    "pages": [
-      "admin_page"
-    ]
-  },
-  {
-    "id": 5,
-    "name": "Akbar",
+    "name": "Akbat",
     "email": "akbar@gmail.com",
-    "password": "$2b$08$wZ7mL0fYw4Bso7PW6NCpxOGYwSIj/NTXjB.4t64OPpiMi31vwcaDy",
+    "password": "$2b$08$zsDx2UWgBhfRJhQ5wvnqsuqYf01dhQwFqc8f5u1x.3fKCU18JwFOq",
     "role": "akbar",
     "permissions": [
       "admin_page",
       "admin_panel_tab",
-      "management_tab"
+      "management_tab",
+      "analytics_page",
+      "analytics_tab_1",
+      "analytics_tab_2",
+      "analytics_tab_3",
+      "analytics_tab_4",
+      "analytics_tab_5",
+      "analytics_tab_6",
+      "analytics_tab_7",
+      "analytics_tab_8",
+      "analytics_tab_9",
+      "analytics_tab_10",
+      "products_page",
+      "products_tab_1",
+      "products_tab_2",
+      "products_tab_3",
+      "products_tab_4",
+      "products_tab_5",
+      "products_tab_6",
+      "products_tab_7",
+      "products_tab_8",
+      "products_tab_9",
+      "products_tab_10",
+      "billing_page",
+      "billing_tab_1",
+      "billing_tab_2",
+      "billing_tab_3",
+      "billing_tab_4",
+      "billing_tab_5",
+      "billing_tab_6",
+      "billing_tab_7",
+      "billing_tab_8",
+      "billing_tab_9",
+      "billing_tab_10",
+      "settings_tab_10"
     ],
     "pages": [
-      "admin_page"
+      "admin_page",
+      "analytics_page",
+      "products_page",
+      "billing_page"
     ]
   }
 ]

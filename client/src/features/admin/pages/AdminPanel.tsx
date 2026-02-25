@@ -6,6 +6,8 @@ import { FaRegTrashAlt, FaEdit } from "react-icons/fa";
 import { useQueryClient } from '@tanstack/react-query';
 import "./style.css";
 
+type UserFormValues = Partial<User> & { password?: string; role?: string };
+
 const AdminPanel = () => {
 
   const queryClient = useQueryClient();
@@ -52,19 +54,33 @@ const AdminPanel = () => {
     }
   };
 
-  const handleSubmit = async (values: Partial<User> & { password?: string }) => {
+  const handleSubmit = async (values: UserFormValues) => {
     try {
       if (editingUser) {
         await updateUser({ id: editingUser.id, ...values });
         message.success("Updated");
       } else {
-        await createUser(values);
+        const selectedRole = roles.find((role) => role.id === values.role) || roles.find((role) => role.id === "user");
+        if (!selectedRole) {
+          message.error("User role is not configured");
+          return;
+        }
+        const rolePermissions = selectedRole.permissions || [];
+        const rolePages = rolePermissions.filter((permission) => permission.endsWith("_page"));
+
+        await createUser({
+          ...values,
+          role: selectedRole.id,
+          permissions: rolePermissions,
+          pages: rolePages.length ? rolePages : ["dashboard_page"],
+        });
         message.success("Created");
       }
       setModalOpen(false);
       queryClient.invalidateQueries({ queryKey: ["users"] });
-    } catch (err) {
-      message.error("Operation failed");
+    } catch (err: any) {
+      const apiMessage = err?.response?.data?.error;
+      message.error(apiMessage || "Operation failed");
       console.error(err);
     }
   };
@@ -141,6 +157,20 @@ const AdminPanel = () => {
               rules={[{ required: true }]}
             >
               <Input.Password />
+            </Form.Item>
+          )}
+          {!editingUser && (
+            <Form.Item
+              name="role"
+              label="Role"
+              initialValue="user"
+              rules={[{ required: true }]}
+            >
+              <Select
+                options={roles
+                  .filter((role) => currentUser?.role === "superadmin" || !["admin", "superadmin"].includes(role.id))
+                  .map((role) => ({ value: role.id, label: role.name }))}
+              />
             </Form.Item>
           )}
         </Form>

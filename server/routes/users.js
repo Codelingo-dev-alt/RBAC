@@ -1,6 +1,6 @@
 const express = require('express');
 const { authorize } = require('../middleware/auth');
-const { getUsers, saveUsers } = require('../utils/db');
+const { getUsers, saveUsers, getRoles } = require('../utils/db');
 const bcrypt = require('bcryptjs');
 
 const router = express.Router();
@@ -27,23 +27,37 @@ router.get('/', authorize(['admin_panel_tab', 'dashboard_page']), (req, res) => 
 });
 
 router.post('/', authorize(['admin_panel_tab']), (req, res) => {
-    const { name, email, password, role, permissions, pages } = req.body;
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body.password === 'string' ? req.body.password.trim() : '';
+    const role = typeof req.body.role === 'string' ? req.body.role : undefined;
+    const permissions = Array.isArray(req.body.permissions) ? req.body.permissions : undefined;
+    const pages = Array.isArray(req.body.pages) ? req.body.pages : undefined;
     if (!name || !email || !password) return res.status(400).json({ error: 'Missing fields' });
     
     const users = getUsers();
-    if (users.find(u => u.email === email)) return res.status(400).json({ error: 'Exists' });
+    if (users.find(u => String(u.email || '').toLowerCase() === email)) {
+        return res.status(400).json({ error: 'Exists' });
+    }
 
-    if (req.user.role !== 'superadmin' && (role === 'admin' || role === 'superadmin')) {
+    const roleId = role || 'user';
+    const roleConfig = getRoles().find(r => r.id === roleId);
+    if (!roleConfig) return res.status(400).json({ error: 'Invalid role' });
+
+    if (req.user.role !== 'superadmin' && (roleId === 'admin' || roleId === 'superadmin')) {
         return res.status(403).json({ error: 'Restricted' });
     }
+
+    const rolePermissions = Array.isArray(roleConfig.permissions) ? roleConfig.permissions : [];
+    const derivedPages = rolePermissions.filter(permission => permission.endsWith('_page'));
 
     const newUser = {
         id: users.length ? Math.max(...users.map(u => u.id)) + 1 : 1,
         name, email,
         password: bcrypt.hashSync(password, 8),
-        role: role || 'user',
-        permissions: permissions || [],
-        pages: pages || ['dashboard_page']
+        role: roleId,
+        permissions: permissions || rolePermissions,
+        pages: pages || (derivedPages.length ? derivedPages : ['dashboard_page'])
     };
     users.push(newUser);
     saveUsers(users);
@@ -62,8 +76,14 @@ router.put('/:id', authorize(['admin_panel_tab']), (req, res) => {
         return res.status(403).json({ error: 'Restricted' });
     }
 
-    const { name, email, role, permissions, pages } = req.body;
-    if (email && users.find(u => u.email === email && u.id !== userId)) return res.status(400).json({ error: 'Email in use' });
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : undefined;
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : undefined;
+    const role = typeof req.body.role === 'string' ? req.body.role : undefined;
+    const permissions = Array.isArray(req.body.permissions) ? req.body.permissions : undefined;
+    const pages = Array.isArray(req.body.pages) ? req.body.pages : undefined;
+    if (email && users.find(u => String(u.email || '').toLowerCase() === email && u.id !== userId)) {
+        return res.status(400).json({ error: 'Email in use' });
+    }
 
     if (req.user.role !== 'superadmin' && (role === 'admin' || role === 'superadmin')) {
         return res.status(403).json({ error: 'Restricted' });

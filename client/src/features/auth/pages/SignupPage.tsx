@@ -20,8 +20,9 @@ export default function SignupPage() {
       loginSuccess(data);
       message.success("Signed up successfully!");
       navigate("/");
-    } catch (err: unknown) {
-      message.error("Sign up failed");
+    } catch (err: any) {
+      const apiMessage = err?.response?.data?.error;
+      message.error(apiMessage || "Sign up failed");
       console.log(err);
       navigate("/sign-up");
     }

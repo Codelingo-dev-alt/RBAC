@@ -19,29 +19,36 @@ const AppRoute = () => {
                 />
             ))}
 
-            {privateRoutes.map((route) => (
-                <Route
-                    key={route.path}
-                    path={route.path}
-                    element={
-                        <PrivateRoute access={route.access}>
-                            <route.element />
-                        </PrivateRoute>
-                    }
-                >
-                    {route.children?.map((child) => (
-                        <Route
-                            key={child.path}
-                            path={child.path}
-                            element={
-                                <PrivateRoute access={child.access} withLayout={false}>
-                                    <child.element />
-                                </PrivateRoute>
-                            }
-                        />
-                    ))}
-                </Route>
-            ))}
+            {privateRoutes.map((route) => {
+                const parentAccess = [
+                    ...(route.access || []),
+                    ...(route.children?.flatMap((child) => child.access || []) || []),
+                ];
+
+                return (
+                    <Route
+                        key={route.path}
+                        path={route.path}
+                        element={
+                            <PrivateRoute access={parentAccess}>
+                                <route.element />
+                            </PrivateRoute>
+                        }
+                    >
+                        {route.children?.map((child) => (
+                            <Route
+                                key={child.path}
+                                path={child.path}
+                                element={
+                                    <PrivateRoute access={child.access} withLayout={false}>
+                                        <child.element />
+                                    </PrivateRoute>
+                                }
+                            />
+                        ))}
+                    </Route>
+                );
+            })}
 
             <Route path="*" element={<NotFound />} />
         </Routes>
