@@ -127,11 +127,6 @@ const Management = () => {
     }
   };
 
-  const canAction = (role: Role) => {
-    if (currentUserRole === 'superadmin') return true;
-    return currentUserRole === 'admin' && !role.isSystem && !['admin', 'superadmin'].includes(role.id);
-  };
-
   const visibleRoles = useMemo(
     () => (currentUserRole === "admin" ? roles.filter((r) => !["admin", "superadmin"].includes(r.id)) : roles),
     [currentUserRole, roles]
@@ -163,12 +158,11 @@ const Management = () => {
           <Tooltip title="Edit">
             <Button
               icon={<EditOutlined />}
-              disabled={!canAction(role)}
               onClick={() => openEditModal(role)}
             />
           </Tooltip>
-          <Popconfirm title="Delete?" onConfirm={() => handleDelete(role.id)} disabled={!canAction(role)}>
-            <Button danger icon={<DeleteOutlined />} disabled={!canAction(role)} />
+          <Popconfirm title="Delete?" onConfirm={() => handleDelete(role.id)}>
+            <Button danger icon={<DeleteOutlined />} />
           </Popconfirm>
         </Space>
       ),
@@ -205,7 +199,7 @@ const Management = () => {
         footer={
           <Space>
             <Button onClick={closeEditModal}>Cancel</Button>
-            <Button type="primary" onClick={handleSaveModal} disabled={!editingRole || !canAction(editingRole)}>
+            <Button type="primary" onClick={handleSaveModal} disabled={!editingRole}>
               Save Changes
             </Button>
           </Space>
@@ -233,7 +227,7 @@ const Management = () => {
                     checked={masterChecked}
                     indeterminate={isIndeterminate}
                     onChange={(event) => togglePagePermissions(page, event.target.checked)}
-                    disabled={!editingRole || !canAction(editingRole)}
+                    disabled={!editingRole}
                     onClick={(event) => event.stopPropagation()}
                   >
                     {page.name}
@@ -247,7 +241,7 @@ const Management = () => {
                       <Checkbox
                         checked={modalPermissions.includes(tab.key)}
                         onChange={(event) => updateModalPermission(tab.key, event.target.checked)}
-                        disabled={!editingRole || !canAction(editingRole)}
+                        disabled={!editingRole}
                       >
                         {tab.name}
                       </Checkbox>

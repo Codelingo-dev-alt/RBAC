@@ -18,6 +18,7 @@ const SectionWorkspacePage = ({
   tabLabel,
   tabCount = 10,
 }: SectionWorkspacePageProps) => {
+  
   const { user, permissions, pages } = useAuthStore();
   const location = useLocation();
   const isSuperAdmin = user?.role === "superadmin";
@@ -48,7 +49,6 @@ const SectionWorkspacePage = ({
   return (
     <div className="admin-page-container">
       <h2>{title}</h2>
-
       <div className="admin-page-tabs">
         {tabs.map((tab) => {
           const isAllowed = allowedTabs.includes(tab);

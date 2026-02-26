@@ -13,11 +13,12 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ collapsed, setCollapsed }: SidebarProps) => {
+
     const navigate = useNavigate();
     const location = useLocation();
-    
     const { logout, permissions, pages, role } = useAuthStore();
     const isSuperAdmin = role === "superadmin";
+
     const canAccessPath = (path: string) => {
         if (isSuperAdmin) return true;
         const route = privateRoutes.find((item) => item.path === path);

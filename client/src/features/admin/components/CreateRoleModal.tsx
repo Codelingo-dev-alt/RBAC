@@ -28,6 +28,7 @@ const CreateRoleModal = ({ isVisible, onClose, onRoleCreated }: CreateRoleModalP
   const [expandedPages, setExpandedPages] = useState<string[]>([]);
 
   const permissionPages = useMemo<PermissionPage[]>(() => {
+
     return privateRoutes.reduce<PermissionPage[]>((pages, route) => {
       const pagePermission = route.access?.[0];
       const tabs =

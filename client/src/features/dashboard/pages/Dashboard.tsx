@@ -6,19 +6,19 @@ const Dashboard = () => {
   const { data: users = [], isLoading } = useUsers();
 
   const columns = [
-    { 
-      title: 'Name', 
-      dataIndex: 'name', 
-      sorter: (a: User, b: User) => a.name.localeCompare(b.name) 
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      sorter: (a: User, b: User) => a.name.localeCompare(b.name)
     },
-    { 
-      title: 'Email', 
-      dataIndex: 'email' 
+    {
+      title: 'Email',
+      dataIndex: 'email'
     },
-    { 
-      title: 'Role', 
-      dataIndex: 'role', 
-      render: (role: string) => <Tag color={['admin', 'superadmin'].includes(role) ? 'volcano' : 'blue'}>{role.toUpperCase()}</Tag> 
+    {
+      title: 'Role',
+      dataIndex: 'role',
+      render: (role: string) => <Tag color={['admin', 'superadmin'].includes(role) ? 'volcano' : 'blue'}>{role.toUpperCase()}</Tag>
     }
   ];
 

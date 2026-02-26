@@ -12,12 +12,16 @@ interface PrivateRouteProps {
 }
 
 const PrivateRoute = ({ children, access = [], withLayout = true }: PrivateRouteProps) => {
+
   const { isLogged, token, role, permissions, pages } = useAuthStore();
+
   if (!isLogged || !token) return <Navigate to="/login" replace />;
+  
   if (role === "superadmin" || hasAnyAccess(permissions, pages, access)) {
     return withLayout ? <MainLayout>{children}</MainLayout> : <>{children}</>;
   }
   return <PermissionDenied />;
+
 };
 
 export default PrivateRoute;
