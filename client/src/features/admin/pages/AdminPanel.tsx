@@ -18,10 +18,10 @@ const AdminPanel = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [form] = Form.useForm();
 
-  const canAction = (target: User) => {
-    if (currentUser?.role === 'superadmin') return true;
-    return currentUser?.role === 'admin' && target.role !== 'admin' && target.role !== 'superadmin';
-  };
+  // const canAction = (target: User) => {
+  //   if (currentUser?.role === 'superadmin') return true;
+  //   return currentUser?.role === 'admin' && target.role !== 'admin' && target.role !== 'superadmin';
+  // };
 
   const handleRoleChange = async (userId: number, roleId: string) => {
     try {
@@ -101,7 +101,7 @@ const AdminPanel = () => {
           value={record.role}
           className="role-select"
           onChange={(val) => handleRoleChange(record.id, val)}
-          disabled={!canAction(record)}
+          // disabled={!canAction(record)}
           options={roles
             .filter(r => currentUser?.role === 'superadmin' || !['admin', 'superadmin'].includes(r.id))
             .map(r => ({ value: r.id, label: r.name }))}
@@ -112,10 +112,10 @@ const AdminPanel = () => {
       title: "Actions",
       render: (_: unknown, record: User) => (
         <div className="action-buttons-container">
-          <Popconfirm title="Delete?" onConfirm={() => handleDelete(record.id)} disabled={!canAction(record)}>
-            <Button type="text" danger icon={<FaRegTrashAlt />} disabled={!canAction(record)} />
+          <Popconfirm title="Delete?" onConfirm={() => handleDelete(record.id)} >
+            <Button type="text" danger icon={<FaRegTrashAlt />}  />
           </Popconfirm>
-          <Button type="text" icon={<FaEdit />} disabled={!canAction(record)} onClick={() => {
+          <Button type="text" icon={<FaEdit />}  onClick={() => {
             setEditingUser(record);
             form.setFieldsValue(record);
             setModalOpen(true);
