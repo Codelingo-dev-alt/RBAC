@@ -18,10 +18,7 @@ const AdminPanel = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [form] = Form.useForm();
 
-  // const canAction = (target: User) => {
-  //   if (currentUser?.role === 'superadmin') return true;
-  //   return currentUser?.role === 'admin' && target.role !== 'admin' && target.role !== 'superadmin';
-  // };
+  const filteredUsers = users.filter((user) => user.role !== "superadmin");
 
   const handleRoleChange = async (userId: number, roleId: string) => {
     try {
@@ -78,9 +75,8 @@ const AdminPanel = () => {
       }
       setModalOpen(false);
       queryClient.invalidateQueries({ queryKey: ["users"] });
-    } catch (err: any) {
-      const apiMessage = err?.response?.data?.error;
-      message.error(apiMessage || "Operation failed");
+    } catch (err: unknown) {
+      message.error("Operation failed");
       console.error(err);
     }
   };
@@ -101,7 +97,6 @@ const AdminPanel = () => {
           value={record.role}
           className="role-select"
           onChange={(val) => handleRoleChange(record.id, val)}
-          // disabled={!canAction(record)}
           options={roles
             .filter(r => currentUser?.role === 'superadmin' || !['admin', 'superadmin'].includes(r.id))
             .map(r => ({ value: r.id, label: r.name }))}
@@ -112,14 +107,24 @@ const AdminPanel = () => {
       title: "Actions",
       render: (_: unknown, record: User) => (
         <div className="action-buttons-container">
-          <Popconfirm title="Delete?" onConfirm={() => handleDelete(record.id)} >
-            <Button type="text" danger icon={<FaRegTrashAlt />}  />
+          <Popconfirm
+            title="Delete?"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button
+              type="text"
+              danger icon={<FaRegTrashAlt />}
+            />
           </Popconfirm>
-          <Button type="text" icon={<FaEdit />}  onClick={() => {
-            setEditingUser(record);
-            form.setFieldsValue(record);
-            setModalOpen(true);
-          }} />
+          <Button
+            type="text"
+            icon={<FaEdit />}
+            onClick={() => {
+              setEditingUser(record);
+              form.setFieldsValue(record);
+              setModalOpen(true);
+            }}
+          />
         </div>
       )
     }
@@ -129,12 +134,31 @@ const AdminPanel = () => {
     <div className="admin-panel-container">
       <div className="admin-panel-header">
         <h2>User Management</h2>
-        <Button type="primary" onClick={() => { setEditingUser(null); form.resetFields(); setModalOpen(true); }}>
+        <Button
+          type="primary"
+          onClick={() => {
+            setEditingUser(null);
+            form.resetFields();
+            setModalOpen(true);
+          }}
+        >
           Add New User
         </Button>
       </div>
-      <Table dataSource={users} columns={columns} rowKey="id" loading={usersLoading || rolesLoading} />
-      <Modal title={editingUser ? "Edit User" : "Add User"} open={isModalOpen} onOk={form.submit} onCancel={() => setModalOpen(false)}>
+
+      <Table
+        dataSource={filteredUsers}
+        columns={columns}
+        rowKey="id"
+        loading={usersLoading || rolesLoading}
+      />
+
+      <Modal
+        title={editingUser ? "Edit User" : "Add User"}
+        open={isModalOpen}
+        onOk={form.submit}
+        onCancel={() => setModalOpen(false)}
+      >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="name"

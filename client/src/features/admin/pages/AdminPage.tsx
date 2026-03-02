@@ -1,13 +1,17 @@
 import { Outlet, NavLink, useLocation, Navigate } from "react-router-dom";
 import useAuthStore from "../../../app/store/authSlice";
 import { hasAnyAccess } from "../../../shared/utils/permissions";
+import { privateRoutes } from "../../../app/router/route";
+import { routes } from "../../../shared/constants/routes";
 import "./style.css";
 
-const TABS = [
-  { name: "Admin Panel", path: "admin-panel-tab", access: "admin_panel_tab" },
-  { name: "Management", path: "management-tab", access: "management_tab" },
-  { name: "Reports", path: "reports-tab", access: "reports_tab" },
-];
+const adminRoute = privateRoutes.find((route) => route.path === routes.ADMIN_PAGE);
+
+const TABS = (adminRoute?.children || []).map((child) => ({
+  name: child.name || child.path,
+  path: child.path,
+  access: child.access || [],
+}));
 
 const AdminPage = () => {
   const { user, permissions, pages } = useAuthStore();
@@ -15,15 +19,16 @@ const AdminPage = () => {
   const isSuperAdmin = user?.role === "superadmin";
 
   const allowedTabs = TABS.filter(
-    (tab) => isSuperAdmin || hasAnyAccess(permissions, pages, [tab.access])
+    (tab) => isSuperAdmin || hasAnyAccess(permissions, pages, tab.access)
   );
+  const allowedTabPaths = new Set(allowedTabs.map((tab) => tab.path));
 
   const currentPath = location.pathname.split('/').pop();
   const currentTab = TABS.find(tab => tab.path === currentPath);
 
   if (allowedTabs.length > 0) {
     const defaultPath = `/admin-page/${allowedTabs[0].path}`;
-    if (location.pathname === "/admin-page" || (currentTab && !allowedTabs.includes(currentTab))) {
+    if (location.pathname === "/admin-page" || (currentTab && !allowedTabPaths.has(currentTab.path))) {
       return <Navigate to={defaultPath} replace />;
     }
   }
@@ -34,7 +39,7 @@ const AdminPage = () => {
 
       <div className="admin-page-tabs">
         {TABS.map((tab) => {
-          const isAllowed = allowedTabs.includes(tab);
+          const isAllowed = allowedTabPaths.has(tab.path);
 
           return (
             <NavLink

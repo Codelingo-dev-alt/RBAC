@@ -176,7 +176,6 @@ const Management = () => {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => setIsCreateModalOpen(true)}
-          // disabled={!["admin", "superadmin"].includes(currentUserRole || "")}
         >
           Create Role
         </Button>
